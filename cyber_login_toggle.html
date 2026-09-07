@@ -151,6 +151,7 @@ body, html {
     
     <!-- AUTH CARD -->
     <div class="cyber-card auth-card" id="authCard">
+        <!-- LOGIN FORM -->
         <form id="loginForm">
             <h2>Prem Acharya Hub</h2>
             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Computer Engineering & Research Portal</p>
@@ -158,9 +159,13 @@ body, html {
             <input type="password" id="loginPassword" placeholder="••••••••" required>
             <button type="submit" class="cyber-btn">Authenticate</button>
             <div id="loginMsg" class="msg-box"></div>
-            <span class="toggle-link" id="showRegister">New Peer Researcher? Request Access</span>
+            <div style="margin-top: 15px; display: flex; justify-content: space-between; font-size: 12px;">
+                <span class="toggle-link" id="showReset" style="margin:0;">Forgot Password?</span>
+                <span class="toggle-link" id="showRegister" style="margin:0;">Request Access</span>
+            </div>
         </form>
 
+        <!-- REGISTER FORM -->
         <form id="registerForm" style="display:none;">
             <h2>Register Account</h2>
             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Join the Academic Network</p>
@@ -169,7 +174,26 @@ body, html {
             <input type="password" id="regPassword" placeholder="Password" required>
             <button type="submit" class="cyber-btn">Create Account</button>
             <div id="regMsg" class="msg-box"></div>
-            <span class="toggle-link" id="showLogin">Already registered? Log In</span>
+            <span class="toggle-link" id="showLoginFromReg">Already registered? Log In</span>
+        </form>
+
+        <!-- RESET REQUEST FORM -->
+        <form id="resetForm" style="display:none;">
+            <h2>Reset Password</h2>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Enter your email to receive a recovery link</p>
+            <input type="email" id="resetEmail" placeholder="user@domain.com" required>
+            <button type="submit" class="cyber-btn">Send Recovery Link</button>
+            <div id="resetMsg" class="msg-box"></div>
+            <span class="toggle-link" id="showLoginFromReset">Back to Login</span>
+        </form>
+
+        <!-- NEW PASSWORD FORM (Triggered automatically via reset email link) -->
+        <form id="updatePasswordForm" style="display:none;">
+            <h2>Set New Password</h2>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Enter your new password below</p>
+            <input type="password" id="newPassword" placeholder="New Password" required>
+            <button type="submit" class="cyber-btn">Update Password</button>
+            <div id="updateMsg" class="msg-box"></div>
         </form>
     </div>
 
@@ -257,7 +281,7 @@ body, html {
                     </div>
                 </div>
 
-                <!-- PEER MESSAGE FORM (EVERYONE CAN USE) -->
+                <!-- PEER MESSAGE FORM -->
                 <div class="cyber-card">
                     <h3 style="margin:0 0 10px 0; color:var(--accent-cyan);">Send Message to Prem</h3>
                     <p style="font-size:12px; color: var(--text-muted); margin-bottom: 12px;">
@@ -286,10 +310,16 @@ let currentUser = null;
 
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
+const resetForm = document.getElementById("resetForm");
+const updatePasswordForm = document.getElementById("updatePasswordForm");
+
 const authCard = document.getElementById("authCard");
 const dashboard = document.getElementById("dashboard");
 const loginMsg = document.getElementById("loginMsg");
 const regMsg = document.getElementById("regMsg");
+const resetMsg = document.getElementById("resetMsg");
+const updateMsg = document.getElementById("updateMsg");
+
 const userBadge = document.getElementById("userBadge");
 const adminControls = document.getElementById("adminControls");
 const terminalConsole = document.getElementById("terminalConsole");
@@ -297,10 +327,16 @@ const fileInput = document.getElementById("paperFileInput");
 
 // TOGGLES
 document.getElementById("showRegister").addEventListener("click", () => {
-    loginForm.style.display = "none"; registerForm.style.display = "block";
+    loginForm.style.display = "none"; resetForm.style.display = "none"; registerForm.style.display = "block";
 });
-document.getElementById("showLogin").addEventListener("click", () => {
-    loginForm.style.display = "block"; registerForm.style.display = "none";
+document.getElementById("showLoginFromReg").addEventListener("click", () => {
+    registerForm.style.display = "none"; loginForm.style.display = "block";
+});
+document.getElementById("showReset").addEventListener("click", () => {
+    loginForm.style.display = "none"; registerForm.style.display = "none"; resetForm.style.display = "block";
+});
+document.getElementById("showLoginFromReset").addEventListener("click", () => {
+    resetForm.style.display = "none"; loginForm.style.display = "block";
 });
 
 // FETCH PROJECTS & PAPERS
@@ -368,7 +404,7 @@ function renderDashboardForUser(user) {
     loadData();
 }
 
-// AUTH ACTIONS
+// LOGIN ACTION
 loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     loginMsg.style.color = "#f59e0b"; loginMsg.textContent = "Authenticating...";
@@ -384,6 +420,7 @@ loginForm.addEventListener("submit", async (e) => {
     }
 });
 
+// REGISTER ACTION
 registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     regMsg.style.color = "#f59e0b"; regMsg.textContent = "Registering...";
@@ -401,25 +438,68 @@ registerForm.addEventListener("submit", async (e) => {
     }
 });
 
+// RESET PASSWORD EMAIL ACTION
+resetForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    resetMsg.style.color = "#f59e0b"; resetMsg.textContent = "Sending link...";
+
+    const email = document.getElementById("resetEmail").value.trim();
+    const redirectTo = window.location.href.split('?')[0];
+
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+
+    if (error) {
+        resetMsg.style.color = "#ef4444"; resetMsg.textContent = "❌ " + error.message;
+    } else {
+        resetMsg.style.color = "#10b981"; resetMsg.textContent = "✅ Recovery email sent! Check inbox.";
+    }
+});
+
+// DETECT RECOVERY EVENT FROM EMAIL LINK
+supabase.auth.onAuthStateChange(async (event) => {
+    if (event === "PASSWORD_RECOVERY") {
+        loginForm.style.display = "none";
+        registerForm.style.display = "none";
+        resetForm.style.display = "none";
+        updatePasswordForm.style.display = "block";
+    }
+});
+
+// UPDATE PASSWORD ACTION
+updatePasswordForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    updateMsg.style.color = "#f59e0b"; updateMsg.textContent = "Updating password...";
+
+    const newPassword = document.getElementById("newPassword").value;
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+
+    if (error) {
+        updateMsg.style.color = "#ef4444"; updateMsg.textContent = "❌ " + error.message;
+    } else {
+        updateMsg.style.color = "#10b981"; updateMsg.textContent = "✅ Password updated! Logging in...";
+        setTimeout(() => {
+            updatePasswordForm.style.display = "none";
+            loginForm.style.display = "block";
+        }, 1800);
+    }
+});
+
 // PEER SEND MESSAGE
 document.getElementById("btnSendMessage").addEventListener("click", async () => {
     const feedback = document.getElementById("peerFormFeedback");
     const msg = document.getElementById("peerMsgInput").value.trim();
     if (!msg) return alert("Please type a message first.");
 
-    feedback.style.color = "#f59e0b";
-    feedback.textContent = "Sending...";
+    feedback.style.color = "#f59e0b"; feedback.textContent = "Sending...";
 
     const { error } = await supabase.from("peer_messages").insert([
         { sender_email: currentUser.email, message: msg }
     ]);
 
     if (error) {
-        feedback.style.color = "#ef4444";
-        feedback.textContent = "❌ Failed: " + error.message;
+        feedback.style.color = "#ef4444"; feedback.textContent = "❌ Failed: " + error.message;
     } else {
-        feedback.style.color = "#10b981";
-        feedback.textContent = "✅ Message sent to Prem!";
+        feedback.style.color = "#10b981"; feedback.textContent = "✅ Message sent to Prem!";
         document.getElementById("peerMsgInput").value = "";
     }
 });
@@ -449,19 +529,16 @@ fileInput.addEventListener("change", async (e) => {
 
     const filePath = `papers/${Date.now()}_${file.name}`;
     
-    // 1. Upload to Supabase Storage Bucket
-    const { data: uploadData, error: uploadError } = await supabase.storage
+    const { error: uploadError } = await supabase.storage
         .from("research_papers")
         .upload(filePath, file);
 
     if (uploadError) return alert("PDF Upload Failed: " + uploadError.message);
 
-    // 2. Get Public URL
     const { data: publicUrlData } = supabase.storage
         .from("research_papers")
         .getPublicUrl(filePath);
 
-    // 3. Save Record in Database
     const { error: dbError } = await supabase.from("research_papers").insert([
         { title: paperTitle, file_url: publicUrlData.publicUrl }
     ]);
