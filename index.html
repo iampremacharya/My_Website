@@ -1939,143 +1939,76 @@ window.addEventListener('click', (e) => {
 
 
 <!-- =========================
-     SUPABASE
+     SUPABASE INTEGRATION
 ========================= -->
-
 <script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-import {
-  createClient
-} from "https://esm.sh/@supabase/supabase-js@2";
+// Replace 'YOUR_ACTUAL_ANON_KEY' with the key from Supabase Dashboard -> Settings -> API
+const supabaseUrl = "https://jbbfsyyvwqnmkeqpsxyb.supabase.co";
+const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiYmZzeXl2d3FubWtlcXBzeHliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2ODY3MzYsImV4cCI6MjA4NTI2MjczNn0.01zWZRgFBh4B1_Z94n1ytz8FRXEHbnHrt3-uY77r0Bs"; 
 
-
-const supabase = createClient(
-
-  "https://jbbfsyyvwqnmkeqpsxyb.supabase.co",
-
-  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiYmZzeXl2d3FubWtlcXBzeHliIiwiaWF0IjoxNzY5Njg2NzMzNiwiZXhwIjoyMDg1MjYyNzM2fQ.01zWZRgFBh4B1_Z94n1ytz8FRXEHbnHrt3-uY77r0Bs"
-
-);
-
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 /* =========================
    REGISTER ACTION
 ========================= */
+const registerForm = document.getElementById('registerForm');
 
-const registerForm =
-  document.getElementById('registerForm');
+registerForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
 
+  const registerMessage = document.getElementById('registerMessage');
+  registerMessage.textContent = "Processing...";
 
-registerForm.addEventListener(
-  'submit',
-  async (e) => {
-
-    e.preventDefault();
-
-    const registerMessage =
-      document.getElementById('registerMessage');
-
-    registerMessage.textContent =
-      "Processing...";
-
-
-    const {
-      error
-    } = await supabase.auth.signUp({
-
-      email:
-        registerForm.email.value.trim(),
-
-      password:
-        registerForm.password.value,
-
-      options: {
-
-        data: {
-
-          full_name:
-            registerForm.name.value.trim()
-
-        }
-
+  const { error } = await supabase.auth.signUp({
+    email: registerForm.email.value.trim(),
+    password: registerForm.password.value,
+    options: {
+      data: {
+        full_name: registerForm.name.value.trim()
       }
-
-    });
-
-
-    registerMessage.textContent =
-      error
-        ? error.message
-        : "✅ Please check your email to confirm registration!";
-
-
-    if (!error) {
-
-      registerForm.reset();
-
     }
+  });
 
+  if (error) {
+    registerMessage.style.color = "var(--accent-rust)";
+    registerMessage.textContent = "❌ " + error.message;
+  } else {
+    registerMessage.style.color = "green";
+    registerMessage.textContent = "✅ Please check your email to confirm registration!";
+    registerForm.reset();
   }
-
-);
-
+});
 
 /* =========================
    FEEDBACK ACTION
 ========================= */
+const feedbackForm = document.getElementById('feedbackForm');
 
-const feedbackForm =
-  document.getElementById('feedbackForm');
+feedbackForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
 
+  const feedbackMessage = document.getElementById('feedbackMessage');
+  feedbackMessage.textContent = "Submitting...";
 
-feedbackForm.addEventListener(
-  'submit',
-  async (e) => {
+  const { error } = await supabase
+    .from('feedback') // Ensure your table name in Supabase matches this EXACTLY
+    .insert([{
+      name: feedbackForm.name.value.trim(),
+      email: feedbackForm.email.value.trim(),
+      message: feedbackForm.message.value.trim()
+    }]);
 
-    e.preventDefault();
-
-
-    const feedbackMessage =
-      document.getElementById('feedbackMessage');
-
-    feedbackMessage.textContent =
-      "Submitting...";
-
-
-    const {
-      error
-    } = await supabase
-      .from('feedback')
-      .insert([{
-
-        name:
-          feedbackForm.name.value.trim(),
-
-        email:
-          feedbackForm.email.value.trim(),
-
-        message:
-          feedbackForm.message.value.trim()
-
-      }]);
-
-
-    feedbackMessage.textContent =
-      error
-        ? error.message
-        : "✅ Message submitted successfully!";
-
-
-    if (!error) {
-
-      feedbackForm.reset();
-
-    }
-
+  if (error) {
+    feedbackMessage.style.color = "var(--accent-rust)";
+    feedbackMessage.textContent = "❌ " + error.message;
+  } else {
+    feedbackMessage.style.color = "green";
+    feedbackMessage.textContent = "✅ Message submitted successfully!";
+    feedbackForm.reset();
   }
-
-);
-
+});
 </script>
 
 
