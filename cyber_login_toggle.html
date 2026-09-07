@@ -3,169 +3,276 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cyberpunk Holo Matrix Dashboard</title>
+<title>Prem Acharya | Engineering & Research Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+:root {
+    --bg-dark: #0b0c10;
+    --card-bg: rgba(15, 23, 42, 0.75);
+    --primary-neon: #6366f1;
+    --accent-cyan: #06b6d4;
+    --accent-green: #10b981;
+    --accent-gold: #facc15;
+    --text-main: #f8fafc;
+    --text-muted: #94a3b8;
+    --border-glow: rgba(99, 102, 241, 0.4);
+}
+
 body, html {
     margin:0; padding:0; width:100%; height:100%;
     font-family: 'Space Grotesk', sans-serif;
-    background:#0f0f15; overflow:hidden; color:#fff; cursor:none;
-}
-/* PARTICLES + MATRIX RAIN + CUBES */
-#particles-js, #cubeCanvas, #matrixCanvas, #cursorTrail { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; }
-
-/* CENTER CONTAINER */
-.center-container {
-    position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
-    z-index:10; display:flex; flex-direction: column; align-items:center; gap:20px;
-    width: 100%; max-width: 420px;
+    background: var(--bg-dark); overflow-x: hidden; color: var(--text-main);
 }
 
-/* FLOATING ANIMATION */
-@keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+/* BACKGROUNDS */
+#particles-js, #cubeCanvas, #matrixCanvas { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+.scanline { pointer-events:none; position:fixed; top:0; left:0; width:100%; height:100%; background: repeating-linear-gradient(transparent, transparent 2px, rgba(255,255,255,0.015) 3px); z-index:1; }
+
+/* CONTAINER */
+.app-container {
+    position: relative; z-index: 10; width: 100%; min-height: 100vh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    padding: 20px; box-sizing: border-box;
+}
 
 /* CARDS */
-.login-card, .dash-card {
-    background: rgba(15,15,21,0.95);
-    border:2px solid rgba(79,70,229,0.5);
-    border-radius:20px; padding:40px 30px; text-align:center;
-    backdrop-filter: blur(14px);
-    box-shadow: 0 0 35px rgba(100,120,255,0.5);
-    width: 100%; cursor:grab; animation: float 3s ease-in-out infinite;
+.cyber-card {
+    background: var(--card-bg);
+    border: 1px solid var(--border-glow);
+    border-radius: 16px; padding: 30px;
+    backdrop-filter: blur(16px);
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     position: relative; overflow: hidden;
-    transition: transform 0.2s ease, box-shadow 0.3s ease, filter 0.3s ease;
-    box-sizing: border-box;
 }
-/* HOLO SHIMMER */
-.holo-shimmer {
-    position:absolute; top:0; left:-100%; width:100%; height:100%;
-    background: linear-gradient(120deg, rgba(255,255,255,0.05) 0%, rgba(255,255,255,0.15) 50%, rgba(255,255,255,0.05) 100%);
-    transform: skewX(-20deg); pointer-events:none;
-    animation: shimmer 3s infinite linear;
-}
-@keyframes shimmer { 0%{left:-100%;}100%{left:100%;} }
-/* NEON PULSE */
-@keyframes neonPulse { 0%,100%{box-shadow:0 0 35px rgba(100,120,255,0.5),0 0 70px rgba(79,70,229,0.4);} 50%{box-shadow:0 0 50px rgba(100,120,255,0.7),0 0 90px rgba(79,70,229,0.6);} }
-.login-card, .dash-card { animation: float 3s ease-in-out infinite, neonPulse 2.5s ease-in-out infinite; }
-
-/* INPUTS */
-.login-card input { 
-    width:90%; padding:12px; margin:10px 0; border:none; border-radius:12px;
-    outline:none; font-size:15px; background: rgba(255,255,255,0.05); color:#fff;
-    box-shadow:0 0 12px rgba(79,70,229,0.5); transition:all 0.3s ease; box-sizing: border-box;
-}
-.login-card input:focus { box-shadow:0 0 25px rgba(79,70,229,0.9); background: rgba(255,255,255,0.1); }
-
-/* BUTTONS */
-.login-card button, .neon-btn {
-    padding:12px 28px; margin-top:15px; border:none; border-radius:15px;
-    background:transparent; color:#fff; font-weight:600; text-transform:uppercase;
-    box-shadow:0 0 12px rgba(79,70,229,0.5); cursor:pointer; transition: all 0.3s ease; position: relative; overflow:hidden; 
-}
-.login-card button:hover, .neon-btn:hover, .dash-card:hover, .login-card:hover {
-    color:#4f46e5;
-    box-shadow:0 0 45px rgba(79,70,229,0.9),0 0 80px rgba(99,102,241,0.7);
+.cyber-card:hover {
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 25px rgba(6, 182, 212, 0.3);
 }
 
-/* TOGGLE LINKS & MESSAGES */
-.toggle-link { margin-top:15px; display:inline-block; cursor:pointer; color:#6366f1; text-decoration:underline; font-size:14px; transition: color 0.3s ease; }
-.toggle-link:hover { color:#facc15; }
-.msg-box { margin-top: 12px; font-size: 13px; font-weight: 600; min-height: 20px; }
+/* AUTH FORM */
+.auth-card { width: 100%; max-width: 400px; text-align: center; }
+.auth-card h2 { margin-top: 0; color: var(--primary-neon); letter-spacing: 1px; }
+.auth-card input {
+    width: 100%; padding: 12px; margin: 10px 0; border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px; background: rgba(0,0,0,0.4); color: #fff;
+    font-family: 'Fira Code', monospace; font-size: 14px; box-sizing: border-box;
+}
+.auth-card input:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 10px var(--border-glow); }
 
-/* RIPPLE EFFECT */
-.ripple { position:absolute; border-radius:50%; background:rgba(79,70,229,0.3);
-transform:scale(0); animation:ripple 0.6s linear; pointer-events:none; }
-@keyframes ripple { to{ transform:scale(4); opacity:0; } }
+.cyber-btn {
+    width: 100%; padding: 12px; margin-top: 15px; border: none; border-radius: 8px;
+    background: linear-gradient(135deg, var(--primary-neon), var(--accent-cyan));
+    color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
+    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+}
+.cyber-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px var(--border-glow); }
 
-/* DASHBOARD CARDS */
-.dashboard-container { display:none; flex-direction:column; align-items:center; gap:20px; width:100%; max-width: 900px; }
-.dash-card { min-width:200px; text-align:center; position:relative; }
-.dash-card h2, .dash-card h3 { color:#4f46e5; margin:0 0 10px 0; position:relative; animation:glitch 2s infinite; }
-.cards-row { display:flex; flex-wrap:wrap; justify-content:center; gap:15px; width: 100%; }
-.action-buttons { margin-top:20px; display:flex; gap:20px; flex-wrap:wrap; justify-content: center; }
+.toggle-link { display: inline-block; margin-top: 15px; color: var(--text-muted); font-size: 13px; cursor: pointer; text-decoration: underline; }
+.toggle-link:hover { color: var(--accent-cyan); }
+.msg-box { margin-top: 10px; font-size: 13px; font-weight: 600; min-height: 18px; }
 
-/* CURSOR TRAIL */
-.cursor-dot { position:absolute; width:10px; height:10px; border-radius:50%; background:#4f46e5; pointer-events:none; box-shadow:0 0 15px #6366f1,0 0 25px #4f46e5; mix-blend-mode: screen; }
-
-/* GLITCH TEXT */
-@keyframes glitch { 0% { text-shadow: 2px 0 #facc15, -2px 0 #4f46e5; } 25% { text-shadow: -2px -2px #facc15, 2px 2px #4f46e5; } 50% { text-shadow: 2px 2px #facc15, -2px -2px #4f46e5; } 75% { text-shadow: -2px 0 #facc15, 2px 0 #4f46e5; } 100% { text-shadow: 2px 0 #facc15, -2px 0 #4f46e5; } }
-
-/* SCANLINE */
-.scanline { pointer-events:none; position:absolute; top:0; left:0; width:100%; height:100%;
-background: repeating-linear-gradient(transparent, transparent 2px, rgba(255,255,255,0.02) 3px); z-index:9; }
-
-/* HOLO NUMBERS PER DIGIT */
-.holo-num span { display:inline-block; font-weight:900; font-size:32px; animation: holoFlicker 0.1s infinite alternate; }
-@keyframes holoFlicker {
-0% { text-shadow: 1px 0 #facc15, -1px 0 #4f46e5, 0 1 #22c55e, 0 -1 #3b82f6; opacity:1;}
-50% { text-shadow: 0 0 #facc15, 1px 1px #4f46e5, -1px 0 #22c55e, 0 -1 #3b82f6; opacity:0.8;}
-100% { text-shadow: -1px 1 #facc15, 1px -1 #4f46f5, 0 1 #22c55e, 1px 0 #3b82f6; opacity:0.9;}
+/* DASHBOARD */
+.dashboard-container {
+    display: none; width: 100%; max-width: 1200px;
+    flex-direction: column; gap: 24px; margin: 20px auto;
 }
 
-/* MOBILE RESPONSIVE */
-@media screen and (max-width: 900px) {
-    .center-container { padding: 10px; width: 90%; }
-    .cards-row, .action-buttons { flex-direction: column; align-items: center; }
-    #particles-js, #cubeCanvas, #matrixCanvas { pointer-events: none; }
+.dash-header {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; border-bottom: 1px solid var(--border-glow); padding-bottom: 15px;
 }
+.dash-header .user-badge {
+    font-family: 'Fira Code', monospace; padding: 6px 12px; border-radius: 6px;
+    font-size: 13px; background: rgba(0,0,0,0.5); border: 1px solid var(--border-glow);
+}
+
+/* ROLE BADGES */
+.badge-admin { color: var(--accent-gold); border-color: var(--accent-gold) !important; }
+.badge-guest { color: var(--accent-cyan); border-color: var(--accent-cyan) !important; }
+
+/* METRICS */
+.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; width: 100%; }
+.metric-card h4 { margin: 0; color: var(--text-muted); font-size: 13px; text-transform: uppercase; font-family: 'Fira Code', monospace; }
+.metric-card .value { font-size: 30px; font-weight: 700; color: var(--text-main); margin: 10px 0 0 0; }
+
+/* MAIN GRID */
+.main-dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; width: 100%; }
+@media (max-width: 900px) { .main-dash-grid { grid-template-columns: 1fr; } }
+
+/* ADMIN CONTROL BAR (HIDDEN BY DEFAULT) */
+.admin-controls {
+    display: none; width: 100%; background: rgba(250, 204, 21, 0.08);
+    border: 1px dashed var(--accent-gold); border-radius: 12px; padding: 15px 20px;
+    box-sizing: border-box; margin-bottom: 10px;
+}
+.admin-controls h4 { margin: 0 0 10px 0; color: var(--accent-gold); font-size: 14px; font-family: 'Fira Code', monospace; }
+.admin-btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
+.admin-btn {
+    padding: 8px 14px; border-radius: 6px; border: 1px solid var(--accent-gold);
+    background: rgba(0,0,0,0.5); color: var(--accent-gold); font-size: 12px;
+    font-family: 'Fira Code', monospace; cursor: pointer; transition: all 0.2s;
+}
+.admin-btn:hover { background: var(--accent-gold); color: #000; font-weight: 600; }
+
+.item-list { display: flex; flex-direction: column; gap: 15px; }
+.item-box {
+    background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.05);
+    border-radius: 8px; padding: 15px; transition: border-color 0.2s;
+}
+.item-box:hover { border-color: var(--primary-neon); }
+.item-box h5 { margin: 0 0 6px 0; font-size: 16px; color: #fff; }
+.item-box p { margin: 0 0 10px 0; font-size: 13px; color: var(--text-muted); }
+.tag { display: inline-block; font-size: 11px; font-family: 'Fira Code', monospace; padding: 3px 8px; border-radius: 4px; background: rgba(99, 102, 241, 0.2); color: var(--primary-neon); }
+
+/* TERMINAL WIDGET */
+.terminal-card { font-family: 'Fira Code', monospace; background: rgba(5, 5, 10, 0.85); }
+.terminal-header { display: flex; gap: 6px; margin-bottom: 12px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; }
+.dot-red { background: #ef4444; } .dot-yellow { background: #f59e0b; } .dot-green { background: #10b981; }
+.terminal-body { font-size: 12px; color: var(--accent-green); line-height: 1.6; }
+
+.nav-actions { display: flex; gap: 12px; }
+.nav-btn {
+    padding: 8px 16px; border-radius: 6px; border: 1px solid var(--border-glow);
+    background: rgba(0,0,0,0.4); color: #fff; cursor: pointer; font-size: 13px;
+}
+.nav-btn:hover { background: var(--primary-neon); }
 </style>
 <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
 </head>
 <body>
+
 <div id="particles-js"></div>
 <canvas id="cubeCanvas"></canvas>
 <canvas id="matrixCanvas"></canvas>
-<div id="cursorTrail"></div>
 <div class="scanline"></div>
 
-<div class="center-container" id="centerContainer">
-    <div class="login-card interactive" id="loginCard">
-        <div class="holo-shimmer"></div>
-        
-        <!-- LOGIN FORM -->
+<div class="app-container">
+    
+    <!-- AUTH CARD -->
+    <div class="cyber-card auth-card" id="authCard">
         <form id="loginForm">
-            <h2>Login</h2>
-            <input type="email" id="loginEmail" placeholder="Email Address" required>
-            <input type="password" id="loginPassword" placeholder="Password" required>
-            <button type="submit" id="loginBtn">Login</button>
+            <h2>Prem Acharya Hub</h2>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Computer Engineering & Research Portal</p>
+            <input type="email" id="loginEmail" placeholder="user@domain.com" required>
+            <input type="password" id="loginPassword" placeholder="••••••••" required>
+            <button type="submit" class="cyber-btn">Authenticate</button>
             <div id="loginMsg" class="msg-box"></div>
-            <span class="toggle-link" id="showRegister">Don't have an account? Register</span>
+            <span class="toggle-link" id="showRegister">New Peer Researcher? Request Access</span>
         </form>
 
-        <!-- REGISTER FORM -->
         <form id="registerForm" style="display:none;">
-            <h2>Register</h2>
+            <h2>Register Account</h2>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Join the Academic Network</p>
             <input type="text" id="regName" placeholder="Full Name" required>
             <input type="email" id="regEmail" placeholder="Email Address" required>
             <input type="password" id="regPassword" placeholder="Password" required>
-            <button type="submit" id="registerBtn">Create Account</button>
+            <button type="submit" class="cyber-btn">Create Account</button>
             <div id="regMsg" class="msg-box"></div>
-            <span class="toggle-link" id="showLogin">Already have an account? Login</span>
+            <span class="toggle-link" id="showLogin">Already registered? Log In</span>
         </form>
     </div>
 
-    <!-- DASHBOARD -->
+    <!-- MAIN DASHBOARD HUB -->
     <div class="dashboard-container" id="dashboard">
-        <div class="dash-card interactive"><div class="holo-shimmer"></div>
-            <h2 id="welcomeUser">Welcome, Explorer</h2>
-            <p class="holo-num" data-target="1">0</p>
+        <div class="dash-header">
+            <div>
+                <h2 style="margin:0;">Engineering & Research Workspace</h2>
+                <span class="user-badge" id="userBadge">Authenticating...</span>
+            </div>
+            <div class="nav-actions">
+                <button class="nav-btn" id="homeBtn">Website Home</button>
+                <button class="nav-btn" id="logoutBtn" style="border-color: #ef4444;">Logout</button>
+            </div>
         </div>
-        <div class="cards-row">
-            <div class="dash-card interactive"><div class="holo-shimmer"></div><h3>Projects</h3><p class="holo-num" data-target="12">0</p></div>
-            <div class="dash-card interactive"><div class="holo-shimmer"></div><h3>Achievements</h3><p class="holo-num" data-target="23">0</p></div>
-            <div class="dash-card interactive"><div class="holo-shimmer"></div><h3>Research Papers</h3><p class="holo-num" data-target="5">0</p></div>
+
+        <!-- SPECIAL ADMIN CONTROLS (Only visible to Prem) -->
+        <div class="admin-controls" id="adminControls">
+            <h4>⚡ ADMIN PANEL CONTROLS (Prem Acharya)</h4>
+            <div class="admin-btn-group">
+                <button class="admin-btn" id="btnNewProject">+ Add New Project</button>
+                <button class="admin-btn" id="btnUploadPaper">📄 Upload Research Paper</button>
+                <button class="admin-btn" id="btnManageFeedback">💬 View Peer Messages</button>
+            </div>
         </div>
-        <div class="action-buttons">
-            <div class="neon-btn interactive" id="homeBtn">Back to Home</div>
-            <div class="neon-btn interactive" id="logoutBtn">Logout</div>
+
+        <!-- METRICS ROW -->
+        <div class="metrics-grid">
+            <div class="cyber-card metric-card">
+                <h4>Active Publications</h4>
+                <div class="value">03</div>
+            </div>
+            <div class="cyber-card metric-card">
+                <h4>Engineered Projects</h4>
+                <div class="value">12</div>
+            </div>
+            <div class="cyber-card metric-card">
+                <h4>Open Source Repos</h4>
+                <div class="value">08</div>
+            </div>
+            <div class="cyber-card metric-card">
+                <h4>Peer Network</h4>
+                <div class="value">124</div>
+            </div>
+        </div>
+
+        <!-- MAIN PANELS -->
+        <div class="main-dash-grid">
+            <!-- LEFT PANEL -->
+            <div class="cyber-card">
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <h3 style="margin:0; color:var(--accent-cyan);">Recent Pre-prints & Software</h3>
+                    <span class="tag">VERIFIED WORK</span>
+                </div>
+                <div class="item-list">
+                    <div class="item-box">
+                        <h5>Embedded Hardware & Circuit Fundamentals</h5>
+                        <p>Research and practical measurements on circuit fundamentals, meters, and microcontrollers.</p>
+                        <span class="tag">Computer Engineering</span>
+                        <span class="tag">Hardware</span>
+                    </div>
+                    <div class="item-box">
+                        <h5>High-Performance Micro-architecture Study</h5>
+                        <p>Analysis of laptop GPU/CPU processing capabilities and edge computing models.</p>
+                        <span class="tag">Hardware</span>
+                        <span class="tag">Benchmarking</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            <div style="display: flex; flex-direction: column; gap: 20px;">
+                <div class="cyber-card terminal-card">
+                    <div class="terminal-header">
+                        <div class="dot dot-red"></div>
+                        <div class="dot dot-yellow"></div>
+                        <div class="dot dot-green"></div>
+                    </div>
+                    <div class="terminal-body" id="terminalConsole">
+                        > sys.init("Prem Acharya Hub")<br>
+                        > status: 200 OK<br>
+                        > checking session...
+                    </div>
+                </div>
+
+                <div class="cyber-card">
+                    <h3 style="margin:0 0 10px 0; color:var(--accent-cyan);">Peer Network Notice</h3>
+                    <p style="font-size:13px; color: var(--text-muted);" id="peerNotice">
+                        Welcome to Prem's portal. Registered users can view active research projects and leave peer reviews.
+                    </p>
+                </div>
+            </div>
         </div>
     </div>
+
 </div>
 
 <!-- SUPABASE MODULE -->
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-// Replace 'YOUR_ACTUAL_ANON_KEY' with your valid anon key copied from Supabase Dashboard -> Settings -> API
+// Replace with your valid Anon Key copied from your Supabase Dashboard
 const supabaseUrl = "https://jbbfsyyvwqnmkeqpsxyb.supabase.co";
 const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiYmZzeXl2d3FubWtlcXBzeHliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2ODY3MzYsImV4cCI6MjA4NTI2MjczNn0.01zWZRgFBh4B1_Z94n1ytz8FRXEHbnHrt3-uY77r0Bs"; 
 
@@ -173,81 +280,100 @@ const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
-const showRegister = document.getElementById("showRegister");
-const showLogin = document.getElementById("showLogin");
-const loginCard = document.getElementById("loginCard");
+const authCard = document.getElementById("authCard");
 const dashboard = document.getElementById("dashboard");
 const loginMsg = document.getElementById("loginMsg");
 const regMsg = document.getElementById("regMsg");
-const welcomeUser = document.getElementById("welcomeUser");
+const userBadge = document.getElementById("userBadge");
+const adminControls = document.getElementById("adminControls");
+const terminalConsole = document.getElementById("terminalConsole");
 
-// TOGGLE FORMS
-showRegister.addEventListener("click", () => {
+// TOGGLES
+document.getElementById("showRegister").addEventListener("click", () => {
     loginForm.style.display = "none";
     registerForm.style.display = "block";
-    loginMsg.textContent = "";
 });
-
-showLogin.addEventListener("click", () => {
+document.getElementById("showLogin").addEventListener("click", () => {
     loginForm.style.display = "block";
     registerForm.style.display = "none";
-    regMsg.textContent = "";
 });
+
+// ROUTE USER BASED ON ROLE
+function renderDashboardForUser(user) {
+    const role = user?.user_metadata?.role || "guest";
+    const name = user?.user_metadata?.full_name || user.email;
+
+    if (role === "admin") {
+        // ADMIN MODE (Prem)
+        userBadge.textContent = `👑 ADMIN: ${user.email}`;
+        userBadge.className = "user-badge badge-admin";
+        adminControls.style.display = "block";
+        terminalConsole.innerHTML = `
+            > sys.auth("ROOT_ADMIN")<br>
+            > user: Prem Acharya<br>
+            > privilages: UNRESTRICTED<br>
+            > admin panel online.
+        `;
+    } else {
+        // GUEST / PEER MODE
+        userBadge.textContent = `PEER: ${user.email}`;
+        userBadge.className = "user-badge badge-guest";
+        adminControls.style.display = "none";
+        terminalConsole.innerHTML = `
+            > sys.auth("PEER_USER")<br>
+            > welcome: ${name}<br>
+            > access: READ_ONLY_RESEARCH<br>
+            > session ready.
+        `;
+    }
+
+    authCard.style.display = "none";
+    dashboard.style.display = "flex";
+}
 
 // LOGIN ACTION
 loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    loginMsg.style.color = "#facc15";
+    loginMsg.style.color = "#f59e0b";
     loginMsg.textContent = "Authenticating...";
 
     const email = document.getElementById("loginEmail").value.trim();
     const password = document.getElementById("loginPassword").value;
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email: email,
-        password: password,
-    });
+    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
-        loginMsg.style.color = "#ff4d4d";
+        loginMsg.style.color = "#ef4444";
         loginMsg.textContent = "❌ " + error.message;
     } else {
-        loginMsg.style.color = "#22c55e";
-        loginMsg.textContent = "✅ Success! Redirecting...";
+        loginMsg.style.color = "#10b981";
+        loginMsg.textContent = "✅ Success!";
         setTimeout(() => {
-            loginCard.style.display = "none";
-            dashboard.style.display = "flex";
-            const userName = data.user?.user_metadata?.full_name || email.split('@')[0];
-            welcomeUser.textContent = `Welcome, ${userName}`;
-            window.animateNumbers();
-        }, 1000);
+            renderDashboardForUser(data.user);
+        }, 800);
     }
 });
 
 // REGISTER ACTION
 registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    regMsg.style.color = "#facc15";
-    regMsg.textContent = "Creating Account...";
+    regMsg.style.color = "#f59e0b";
+    regMsg.textContent = "Registering user...";
 
     const name = document.getElementById("regName").value.trim();
     const email = document.getElementById("regEmail").value.trim();
     const password = document.getElementById("regPassword").value;
 
     const { data, error } = await supabase.auth.signUp({
-        email: email,
-        password: password,
-        options: {
-            data: { full_name: name }
-        }
+        email, password, options: { data: { full_name: name, role: "guest" } }
     });
 
     if (error) {
-        regMsg.style.color = "#ff4d4d";
+        regMsg.style.color = "#ef4444";
         regMsg.textContent = "❌ " + error.message;
     } else {
-        regMsg.style.color = "#22c55e";
-        regMsg.textContent = "✅ Account created! Please log in.";
+        regMsg.style.color = "#10b981";
+        regMsg.textContent = "✅ Registered! Log in now.";
         registerForm.reset();
         setTimeout(() => {
             registerForm.style.display = "none";
@@ -256,89 +382,35 @@ registerForm.addEventListener("submit", async (e) => {
     }
 });
 
-// LOGOUT & NAVIGATION
+// ADMIN ACTION BUTTON HANDLERS
+document.getElementById("btnNewProject").addEventListener("click", () => alert("Admin Action: Opening Project Creator..."));
+document.getElementById("btnUploadPaper").addEventListener("click", () => alert("Admin Action: Opening Paper Uploader..."));
+document.getElementById("btnManageFeedback").addEventListener("click", () => alert("Admin Action: Fetching Peer Messages..."));
+
+// LOGOUT AND HOME
 document.getElementById("logoutBtn").addEventListener("click", async () => {
     await supabase.auth.signOut();
     dashboard.style.display = "none";
-    loginCard.style.display = "block";
-    loginForm.reset();
-    loginMsg.textContent = "";
+    authCard.style.display = "block";
 });
-
 document.getElementById("homeBtn").addEventListener("click", () => {
     window.location.href = "index.html";
 });
 </script>
 
 <script>
-// TILT & RIPPLE
-function addTilt(selector){
-    document.querySelectorAll(selector).forEach(card=>{
-        card.addEventListener('mousemove', e=>{
-            const rect=card.getBoundingClientRect();
-            const x=e.clientX-rect.left-rect.width/2, y=e.clientY-rect.top-rect.height/2;
-            card.style.transform=`rotateY(${x*0.06}deg) rotateX(${-y*0.06}deg) translateZ(15px) scale(1.02)`;
-            card.style.boxShadow=`${-x*0.05}px ${-y*0.05}px 30px rgba(100,120,255,0.5), ${x*0.03}px ${y*0.03}px 20px rgba(100,120,255,0.3)`;
-        });
-        card.addEventListener('mouseleave', ()=>{ 
-            card.style.transform='rotateY(0) rotateX(0) translateZ(0) scale(1)'; 
-            card.style.boxShadow='0 0 35px rgba(100,120,255,0.5)'; 
-        });
-        card.addEventListener('mouseenter', e=>{ card.addEventListener('mousemove', createRipple); });
-        card.addEventListener('mouseleave', e=>{ card.removeEventListener('mousemove', createRipple); });
-    });
-}
-function createRipple(e){
-    const ripple=document.createElement("div"); ripple.className="ripple";
-    const rect=e.target.getBoundingClientRect();
-    ripple.style.left=(e.clientX-rect.left)+"px"; ripple.style.top=(e.clientY-rect.top)+"px";
-    e.target.appendChild(ripple); setTimeout(()=>ripple.remove(),600);
-}
-addTilt('.interactive');
-
 // PARTICLES
-particlesJS("particles-js",{ "particles":{"number":{"value":150,"density":{"enable":true,"value_area":700}}, "color":{"value":["#4f46e5","#6366f1","#3b82f6","#facc15","#22c55e"]}, "shape":{"type":"circle"}, "opacity":{"value":0.8,"random":true}, "size":{"value":2,"random":true}, "line_linked":{"enable":true,"distance":120,"color":"#6366f1","opacity":0.4,"width":1}, "move":{"enable":true,"speed":1.8,"random":true,"straight":false,"out_mode":"out"}}, "interactivity":{"detect_on":"canvas","events":{"onhover":{"enable":true,"mode":"repulse"},"onclick":{"enable":true,"mode":"push"},"resize":true},"modes":{"grab":{"distance":150,"line_linked":{"opacity":0.5}},"repulse":{"distance":100,"duration":0.3},"push":{"particles_nb":4}}},"retina_detect":true});
-
-// 3D CUBES
-const canvas=document.getElementById("cubeCanvas"), ctx=canvas.getContext("2d"); canvas.width=window.innerWidth; canvas.height=window.innerHeight;
-let cubes=[]; class Cube{constructor(){this.x=Math.random()*canvas.width; this.y=Math.random()*canvas.height; this.size=4+Math.random()*12; this.angle=Math.random()*360; this.speed=0.5+Math.random()*1.2; this.depth=Math.random()*0.7+0.3;}
-draw(mx=0,my=0){ctx.save(); const px=(mx-canvas.width/2)*0.025*this.depth; const py=(my-canvas.height/2)*0.025*this.depth; ctx.translate(this.x+px,this.y+py); ctx.rotate(this.angle*Math.PI/180); ctx.strokeStyle=`rgba(100,120,255,${0.5*this.depth})`; ctx.strokeRect(-this.size/2,-this.size/2,this.size,this.size); ctx.restore(); this.angle+=this.speed; this.y-=0.3*this.depth; if(this.y<-this.size)this.y=canvas.height+this.size;}}
-for(let i=0;i<100;i++) cubes.push(new Cube()); let mouseX=0, mouseY=0;
-document.addEventListener('mousemove', e=>{mouseX=e.clientX; mouseY=e.clientY;});
-function animateCubes(){ctx.clearRect(0,0,canvas.width,canvas.height);cubes.forEach(c=>c.draw(mouseX,mouseY));requestAnimationFrame(animateCubes);}
-animateCubes();
-
-// CURSOR TRAIL
-const cursorTrail=document.getElementById("cursorTrail"); const trailDots=[];
-for(let i=0;i<12;i++){ const dot=document.createElement("div"); dot.className="cursor-dot"; cursorTrail.appendChild(dot); trailDots.push(dot);}
-document.addEventListener('mousemove', e=>{ trailDots.forEach((dot,i)=>{ setTimeout(()=>{ dot.style.left=e.clientX+"px"; dot.style.top=e.clientY+"px"; },i*8); }); });
-
-// HOLOGRAPHIC NUMBERS
-window.animateNumbers = function(){
-    document.querySelectorAll('.holo-num').forEach(el=>{
-        const target=+el.dataset.target; el.innerHTML=""; for(let ch of target.toString()){ const span=document.createElement("span"); span.textContent="0"; el.appendChild(span);}
-        const spans=el.querySelectorAll("span");
-        function update(){ let done=true;
-            spans.forEach((span,i)=>{
-                const t=parseInt(span.textContent); const digit=parseInt(target.toString()[i]);
-                if(t<digit){ span.textContent=t+1; done=false; }
-                span.style.color=`hsl(${Math.random()*360},100%,75%)`; span.style.textShadow=`1px 0 hsl(${Math.random()*360},100%,75%), -1px 0 hsl(${Math.random()*360},100%,75%)`;
-            });
-            if(!done) requestAnimationFrame(update);
-        }update();
-    });
-};
-
-// MATRIX RAIN
-const matrixCanvas=document.getElementById("matrixCanvas"); const mctx=matrixCanvas.getContext("2d"); matrixCanvas.width=window.innerWidth; matrixCanvas.height=window.innerHeight;
-const cols=Math.floor(matrixCanvas.width/14); const drops=[]; for(let x=0;x<cols;x++) drops[x]=Math.random()*matrixCanvas.height;
-const chars="01ABCDEFGHIJKLMNOPQRSTUVWXYZ#$%&*@";
-function drawMatrix(){ mctx.fillStyle="rgba(0,0,0,0.05)"; mctx.fillRect(0,0,matrixCanvas.width,matrixCanvas.height);
-mctx.font="14px monospace"; for(let i=0;i<cols;i++){ const text=chars[Math.floor(Math.random()*chars.length)]; mctx.fillStyle=`hsl(${Math.random()*360},100%,60%)`; mctx.fillText(text,i*14,drops[i]); drops[i]+=14; if(drops[i]>matrixCanvas.height) drops[i]=0; } requestAnimationFrame(drawMatrix);}
-drawMatrix();
-
-// WINDOW RESIZE
-window.addEventListener('resize', ()=>{canvas.width=matrixCanvas.width=window.innerWidth; canvas.height=matrixCanvas.height=window.innerHeight;});
+particlesJS("particles-js", {
+  "particles": {
+    "number": { "value": 80 },
+    "color": { "value": "#6366f1" },
+    "shape": { "type": "circle" },
+    "opacity": { "value": 0.5 },
+    "size": { "value": 3 },
+    "line_linked": { "enable": true, "distance": 150, "color": "#6366f1", "opacity": 0.2, "width": 1 },
+    "move": { "enable": true, "speed": 1.5 }
+  }
+});
 </script>
 </body>
 </html>
