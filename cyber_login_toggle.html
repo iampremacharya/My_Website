@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Cyberpunk Holo Matrix Dashboard</title>
 <style>
 body, html {
@@ -16,21 +17,23 @@ body, html {
 .center-container {
     position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
     z-index:10; display:flex; flex-direction: column; align-items:center; gap:20px;
+    width: 100%; max-width: 420px;
 }
 
 /* FLOATING ANIMATION */
-@keyframes float {0% { transform: translateY(0px);}50% { transform: translateY(-10px);}100% { transform: translateY(0px);}}
+@keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
 
 /* CARDS */
 .login-card, .dash-card {
     background: rgba(15,15,21,0.95);
     border:2px solid rgba(79,70,229,0.5);
-    border-radius:20px; padding:40px 50px; text-align:center;
+    border-radius:20px; padding:40px 30px; text-align:center;
     backdrop-filter: blur(14px);
     box-shadow: 0 0 35px rgba(100,120,255,0.5);
-    width:360px; cursor:grab; animation: float 3s ease-in-out infinite;
+    width: 100%; cursor:grab; animation: float 3s ease-in-out infinite;
     position: relative; overflow: hidden;
     transition: transform 0.2s ease, box-shadow 0.3s ease, filter 0.3s ease;
+    box-sizing: border-box;
 }
 /* HOLO SHIMMER */
 .holo-shimmer {
@@ -41,13 +44,17 @@ body, html {
 }
 @keyframes shimmer { 0%{left:-100%;}100%{left:100%;} }
 /* NEON PULSE */
-@keyframes neonPulse {0%,100{box-shadow:0 0 35px rgba(100,120,255,0.5),0 0 70px rgba(79,70,229,0.4);}50%{box-shadow:0 0 50px rgba(100,120,255,0.7),0 0 90px rgba(79,70,229,0.6);}}
+@keyframes neonPulse { 0%,100%{box-shadow:0 0 35px rgba(100,120,255,0.5),0 0 70px rgba(79,70,229,0.4);} 50%{box-shadow:0 0 50px rgba(100,120,255,0.7),0 0 90px rgba(79,70,229,0.6);} }
 .login-card, .dash-card { animation: float 3s ease-in-out infinite, neonPulse 2.5s ease-in-out infinite; }
+
 /* INPUTS */
-.login-card input { width:80%; padding:12px; margin:12px 0; border:none; border-radius:12px;
-outline:none; font-size:16px; background: rgba(255,255,255,0.05); color:#fff;
-box-shadow:0 0 12px rgba(79,70,229,0.5); transition:all 0.3s ease; }
+.login-card input { 
+    width:90%; padding:12px; margin:10px 0; border:none; border-radius:12px;
+    outline:none; font-size:15px; background: rgba(255,255,255,0.05); color:#fff;
+    box-shadow:0 0 12px rgba(79,70,229,0.5); transition:all 0.3s ease; box-sizing: border-box;
+}
 .login-card input:focus { box-shadow:0 0 25px rgba(79,70,229,0.9); background: rgba(255,255,255,0.1); }
+
 /* BUTTONS */
 .login-card button, .neon-btn {
     padding:12px 28px; margin-top:15px; border:none; border-radius:15px;
@@ -57,29 +64,35 @@ box-shadow:0 0 12px rgba(79,70,229,0.5); transition:all 0.3s ease; }
 .login-card button:hover, .neon-btn:hover, .dash-card:hover, .login-card:hover {
     color:#4f46e5;
     box-shadow:0 0 45px rgba(79,70,229,0.9),0 0 80px rgba(99,102,241,0.7);
-    transform: translateY(-5px) scale(1.02);
 }
-/* TOGGLE LINKS */
+
+/* TOGGLE LINKS & MESSAGES */
 .toggle-link { margin-top:15px; display:inline-block; cursor:pointer; color:#6366f1; text-decoration:underline; font-size:14px; transition: color 0.3s ease; }
 .toggle-link:hover { color:#facc15; }
+.msg-box { margin-top: 12px; font-size: 13px; font-weight: 600; min-height: 20px; }
+
 /* RIPPLE EFFECT */
 .ripple { position:absolute; border-radius:50%; background:rgba(79,70,229,0.3);
 transform:scale(0); animation:ripple 0.6s linear; pointer-events:none; }
 @keyframes ripple { to{ transform:scale(4); opacity:0; } }
+
 /* DASHBOARD CARDS */
-.dashboard-container { display:none; flex-direction:column; align-items:center; gap:20px; width:100%; }
-.dash-card { min-width:200px; max-width:300px; text-align:center; position:relative; }
+.dashboard-container { display:none; flex-direction:column; align-items:center; gap:20px; width:100%; max-width: 900px; }
+.dash-card { min-width:200px; text-align:center; position:relative; }
 .dash-card h2, .dash-card h3 { color:#4f46e5; margin:0 0 10px 0; position:relative; animation:glitch 2s infinite; }
-.cards-row { display:flex; flex-wrap:wrap; justify-content:center; gap:15px; }
-.action-buttons { margin-top:20px; display:flex; gap:20px; flex-wrap:wrap; }
-.interactive { animation: float 3s ease-in-out infinite, neonPulse 2.5s ease-in-out infinite; }
+.cards-row { display:flex; flex-wrap:wrap; justify-content:center; gap:15px; width: 100%; }
+.action-buttons { margin-top:20px; display:flex; gap:20px; flex-wrap:wrap; justify-content: center; }
+
 /* CURSOR TRAIL */
 .cursor-dot { position:absolute; width:10px; height:10px; border-radius:50%; background:#4f46e5; pointer-events:none; box-shadow:0 0 15px #6366f1,0 0 25px #4f46e5; mix-blend-mode: screen; }
+
 /* GLITCH TEXT */
 @keyframes glitch { 0% { text-shadow: 2px 0 #facc15, -2px 0 #4f46e5; } 25% { text-shadow: -2px -2px #facc15, 2px 2px #4f46e5; } 50% { text-shadow: 2px 2px #facc15, -2px -2px #4f46e5; } 75% { text-shadow: -2px 0 #facc15, 2px 0 #4f46e5; } 100% { text-shadow: 2px 0 #facc15, -2px 0 #4f46e5; } }
+
 /* SCANLINE */
 .scanline { pointer-events:none; position:absolute; top:0; left:0; width:100%; height:100%;
 background: repeating-linear-gradient(transparent, transparent 2px, rgba(255,255,255,0.02) 3px); z-index:9; }
+
 /* HOLO NUMBERS PER DIGIT */
 .holo-num span { display:inline-block; font-weight:900; font-size:32px; animation: holoFlicker 0.1s infinite alternate; }
 @keyframes holoFlicker {
@@ -87,88 +100,13 @@ background: repeating-linear-gradient(transparent, transparent 2px, rgba(255,255
 50% { text-shadow: 0 0 #facc15, 1px 1px #4f46e5, -1px 0 #22c55e, 0 -1 #3b82f6; opacity:0.8;}
 100% { text-shadow: -1px 1 #facc15, 1px -1 #4f46f5, 0 1 #22c55e, 1px 0 #3b82f6; opacity:0.9;}
 }
-@media screen and (max-width:900px){ .cards-row { flex-direction:column; align-items:center; } .dash-card { max-width:250px; } .action-buttons { flex-direction:column; align-items:center; } }
+
 /* MOBILE RESPONSIVE */
 @media screen and (max-width: 900px) {
-    .center-container {
-        padding: 10px;
-    }
-
-    .login-card, .dash-card {
-        width: 90% !important;
-        padding: 30px 20px;
-        transform: translate(-50%,-50%) scale(1) !important;
-    }
-
-    .login-card input {
-        width: 95%;
-        font-size: 14px;
-        padding: 10px;
-    }
-
-    .login-card button, .neon-btn {
-        padding: 10px 20px;
-        font-size: 14px;
-    }
-
-    .cards-row {
-        flex-direction: column;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .action-buttons {
-        flex-direction: column;
-        width: 100%;
-        align-items: center;
-        gap: 15px;
-    }
-
-    .dash-card h2, .dash-card h3 {
-        font-size: 18px;
-    }
-
-    .holo-num span {
-        font-size: 24px;
-    }
-
-    #particles-js, #cubeCanvas, #matrixCanvas {
-        pointer-events: none;
-    }
-
-    /* Reduce number of cubes on small screens for performance */
-    @keyframes shrinkCubes {
-        0% { transform: scale(0.6); }
-        100% { transform: scale(0.6); }
-    }
+    .center-container { padding: 10px; width: 90%; }
+    .cards-row, .action-buttons { flex-direction: column; align-items: center; }
+    #particles-js, #cubeCanvas, #matrixCanvas { pointer-events: none; }
 }
-
-/* SMALLER MOBILE */
-@media screen and (max-width: 500px) {
-    .login-card, .dash-card {
-        width: 95% !important;
-        padding: 20px 15px;
-    }
-
-    .login-card input {
-        font-size: 13px;
-        padding: 8px;
-    }
-
-    .login-card button, .neon-btn {
-        font-size: 12px;
-        padding: 8px 16px;
-    }
-
-    .holo-num span {
-        font-size: 20px;
-    }
-
-    .dash-card h2, .dash-card h3 {
-        font-size: 16px;
-    }
-}
-
 </style>
 <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
 </head>
@@ -182,27 +120,33 @@ background: repeating-linear-gradient(transparent, transparent 2px, rgba(255,255
 <div class="center-container" id="centerContainer">
     <div class="login-card interactive" id="loginCard">
         <div class="holo-shimmer"></div>
-        <div id="loginForm">
+        
+        <!-- LOGIN FORM -->
+        <form id="loginForm">
             <h2>Login</h2>
-            <input type="text" id="username" placeholder="Username" required>
-            <input type="password" id="password" placeholder="Password" required>
-            <button id="loginBtn">Login</button>
-            <div id="errorMsg"></div>
+            <input type="email" id="loginEmail" placeholder="Email Address" required>
+            <input type="password" id="loginPassword" placeholder="Password" required>
+            <button type="submit" id="loginBtn">Login</button>
+            <div id="loginMsg" class="msg-box"></div>
             <span class="toggle-link" id="showRegister">Don't have an account? Register</span>
-        </div>
-        <div id="registerForm" style="display:none;">
-            <div class="holo-shimmer"></div>
+        </form>
+
+        <!-- REGISTER FORM -->
+        <form id="registerForm" style="display:none;">
             <h2>Register</h2>
-            <input type="text" id="regUsername" placeholder="Username" required>
+            <input type="text" id="regName" placeholder="Full Name" required>
+            <input type="email" id="regEmail" placeholder="Email Address" required>
             <input type="password" id="regPassword" placeholder="Password" required>
-            <button id="registerBtn">Register</button>
+            <button type="submit" id="registerBtn">Create Account</button>
+            <div id="regMsg" class="msg-box"></div>
             <span class="toggle-link" id="showLogin">Already have an account? Login</span>
-        </div>
+        </form>
     </div>
 
+    <!-- DASHBOARD -->
     <div class="dashboard-container" id="dashboard">
         <div class="dash-card interactive"><div class="holo-shimmer"></div>
-            <h2>Welcome, Admin</h2>
+            <h2 id="welcomeUser">Welcome, Explorer</h2>
             <p class="holo-num" data-target="1">0</p>
         </div>
         <div class="cards-row">
@@ -211,36 +155,135 @@ background: repeating-linear-gradient(transparent, transparent 2px, rgba(255,255
             <div class="dash-card interactive"><div class="holo-shimmer"></div><h3>Research Papers</h3><p class="holo-num" data-target="5">0</p></div>
         </div>
         <div class="action-buttons">
-            <div class="neon-btn interactive">Add Project</div>
-            <div class="neon-btn interactive">Upload Paper</div>
-            <div class="neon-btn interactive">View Analytics</div>
+            <div class="neon-btn interactive" id="homeBtn">Back to Home</div>
+            <div class="neon-btn interactive" id="logoutBtn">Logout</div>
         </div>
     </div>
 </div>
 
-<script>
-// LOGIN TOGGLE & LOGIN
-const loginForm=document.getElementById("loginForm"), registerForm=document.getElementById("registerForm");
-document.getElementById("showRegister").addEventListener("click", ()=>{loginForm.style.display="none"; registerForm.style.display="block";});
-document.getElementById("showLogin").addEventListener("click", ()=>{loginForm.style.display="block"; registerForm.style.display="none";});
-const LOGIN_USER="admin", LOGIN_PASS="1234", loginBtn=document.getElementById("loginBtn"), errorMsg=document.getElementById("errorMsg");
-const loginCard=document.getElementById("loginCard"), dashboard=document.getElementById("dashboard");
-loginBtn.addEventListener("click", ()=>{
-    const u=document.getElementById("username").value, p=document.getElementById("password").value;
-    if(u===LOGIN_USER && p===LOGIN_PASS){ loginCard.style.display="none"; dashboard.style.display="flex"; animateNumbers(); }
-    else errorMsg.textContent="Invalid username or password ❌";
+<!-- SUPABASE MODULE -->
+<script type="module">
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+
+// Replace 'YOUR_ACTUAL_ANON_KEY' with your valid anon key copied from Supabase Dashboard -> Settings -> API
+const supabaseUrl = "https://jbbfsyyvwqnmkeqpsxyb.supabase.co";
+const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiYmZzeXl2d3FubWtlcXBzeHliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2ODY3MzYsImV4cCI6MjA4NTI2MjczNn0.01zWZRgFBh4B1_Z94n1ytz8FRXEHbnHrt3-uY77r0Bs"; 
+
+const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+const loginForm = document.getElementById("loginForm");
+const registerForm = document.getElementById("registerForm");
+const showRegister = document.getElementById("showRegister");
+const showLogin = document.getElementById("showLogin");
+const loginCard = document.getElementById("loginCard");
+const dashboard = document.getElementById("dashboard");
+const loginMsg = document.getElementById("loginMsg");
+const regMsg = document.getElementById("regMsg");
+const welcomeUser = document.getElementById("welcomeUser");
+
+// TOGGLE FORMS
+showRegister.addEventListener("click", () => {
+    loginForm.style.display = "none";
+    registerForm.style.display = "block";
+    loginMsg.textContent = "";
 });
 
-// FLOAT + RIPPLE + TILT
+showLogin.addEventListener("click", () => {
+    loginForm.style.display = "block";
+    registerForm.style.display = "none";
+    regMsg.textContent = "";
+});
+
+// LOGIN ACTION
+loginForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    loginMsg.style.color = "#facc15";
+    loginMsg.textContent = "Authenticating...";
+
+    const email = document.getElementById("loginEmail").value.trim();
+    const password = document.getElementById("loginPassword").value;
+
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email: email,
+        password: password,
+    });
+
+    if (error) {
+        loginMsg.style.color = "#ff4d4d";
+        loginMsg.textContent = "❌ " + error.message;
+    } else {
+        loginMsg.style.color = "#22c55e";
+        loginMsg.textContent = "✅ Success! Redirecting...";
+        setTimeout(() => {
+            loginCard.style.display = "none";
+            dashboard.style.display = "flex";
+            const userName = data.user?.user_metadata?.full_name || email.split('@')[0];
+            welcomeUser.textContent = `Welcome, ${userName}`;
+            window.animateNumbers();
+        }, 1000);
+    }
+});
+
+// REGISTER ACTION
+registerForm.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    regMsg.style.color = "#facc15";
+    regMsg.textContent = "Creating Account...";
+
+    const name = document.getElementById("regName").value.trim();
+    const email = document.getElementById("regEmail").value.trim();
+    const password = document.getElementById("regPassword").value;
+
+    const { data, error } = await supabase.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+            data: { full_name: name }
+        }
+    });
+
+    if (error) {
+        regMsg.style.color = "#ff4d4d";
+        regMsg.textContent = "❌ " + error.message;
+    } else {
+        regMsg.style.color = "#22c55e";
+        regMsg.textContent = "✅ Account created! Please log in.";
+        registerForm.reset();
+        setTimeout(() => {
+            registerForm.style.display = "none";
+            loginForm.style.display = "block";
+        }, 1500);
+    }
+});
+
+// LOGOUT & NAVIGATION
+document.getElementById("logoutBtn").addEventListener("click", async () => {
+    await supabase.auth.signOut();
+    dashboard.style.display = "none";
+    loginCard.style.display = "block";
+    loginForm.reset();
+    loginMsg.textContent = "";
+});
+
+document.getElementById("homeBtn").addEventListener("click", () => {
+    window.location.href = "index.html";
+});
+</script>
+
+<script>
+// TILT & RIPPLE
 function addTilt(selector){
     document.querySelectorAll(selector).forEach(card=>{
         card.addEventListener('mousemove', e=>{
             const rect=card.getBoundingClientRect();
             const x=e.clientX-rect.left-rect.width/2, y=e.clientY-rect.top-rect.height/2;
-            card.style.transform=`translate(-50%,-50%) rotateY(${x*0.06}deg) rotateX(${-y*0.06}deg) translateZ(15px) scale(1.02)`;
+            card.style.transform=`rotateY(${x*0.06}deg) rotateX(${-y*0.06}deg) translateZ(15px) scale(1.02)`;
             card.style.boxShadow=`${-x*0.05}px ${-y*0.05}px 30px rgba(100,120,255,0.5), ${x*0.03}px ${y*0.03}px 20px rgba(100,120,255,0.3)`;
         });
-        card.addEventListener('mouseleave', ()=>{ card.style.transform='translate(-50%,-50%) rotateY(0) rotateX(0) translateZ(0) scale(1)'; card.style.boxShadow='0 0 35px rgba(100,120,255,0.5)'; });
+        card.addEventListener('mouseleave', ()=>{ 
+            card.style.transform='rotateY(0) rotateX(0) translateZ(0) scale(1)'; 
+            card.style.boxShadow='0 0 35px rgba(100,120,255,0.5)'; 
+        });
         card.addEventListener('mouseenter', e=>{ card.addEventListener('mousemove', createRipple); });
         card.addEventListener('mouseleave', e=>{ card.removeEventListener('mousemove', createRipple); });
     });
@@ -271,7 +314,7 @@ for(let i=0;i<12;i++){ const dot=document.createElement("div"); dot.className="c
 document.addEventListener('mousemove', e=>{ trailDots.forEach((dot,i)=>{ setTimeout(()=>{ dot.style.left=e.clientX+"px"; dot.style.top=e.clientY+"px"; },i*8); }); });
 
 // HOLOGRAPHIC NUMBERS
-function animateNumbers(){
+window.animateNumbers = function(){
     document.querySelectorAll('.holo-num').forEach(el=>{
         const target=+el.dataset.target; el.innerHTML=""; for(let ch of target.toString()){ const span=document.createElement("span"); span.textContent="0"; el.appendChild(span);}
         const spans=el.querySelectorAll("span");
@@ -284,7 +327,7 @@ function animateNumbers(){
             if(!done) requestAnimationFrame(update);
         }update();
     });
-}
+};
 
 // MATRIX RAIN
 const matrixCanvas=document.getElementById("matrixCanvas"); const mctx=matrixCanvas.getContext("2d"); matrixCanvas.width=window.innerWidth; matrixCanvas.height=window.innerHeight;
