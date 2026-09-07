@@ -39,7 +39,7 @@ body, html {
 .cyber-card {
     background: var(--card-bg);
     border: 1px solid var(--border-glow);
-    border-radius: 16px; padding: 30px;
+    border-radius: 16px; padding: 25px;
     backdrop-filter: blur(16px);
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -53,15 +53,15 @@ body, html {
 /* AUTH FORM */
 .auth-card { width: 100%; max-width: 400px; text-align: center; }
 .auth-card h2 { margin-top: 0; color: var(--primary-neon); letter-spacing: 1px; }
-.auth-card input {
-    width: 100%; padding: 12px; margin: 10px 0; border: 1px solid rgba(255,255,255,0.1);
+.auth-card input, .peer-input {
+    width: 100%; padding: 12px; margin: 8px 0; border: 1px solid rgba(255,255,255,0.1);
     border-radius: 8px; background: rgba(0,0,0,0.4); color: #fff;
-    font-family: 'Fira Code', monospace; font-size: 14px; box-sizing: border-box;
+    font-family: 'Fira Code', monospace; font-size: 13px; box-sizing: border-box;
 }
-.auth-card input:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 10px var(--border-glow); }
+.auth-card input:focus, .peer-input:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 10px var(--border-glow); }
 
 .cyber-btn {
-    width: 100%; padding: 12px; margin-top: 15px; border: none; border-radius: 8px;
+    width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 8px;
     background: linear-gradient(135deg, var(--primary-neon), var(--accent-cyan));
     color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
     cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
@@ -87,7 +87,6 @@ body, html {
     font-size: 13px; background: rgba(0,0,0,0.5); border: 1px solid var(--border-glow);
 }
 
-/* ROLE BADGES */
 .badge-admin { color: var(--accent-gold); border-color: var(--accent-gold) !important; }
 .badge-guest { color: var(--accent-cyan); border-color: var(--accent-cyan) !important; }
 
@@ -100,7 +99,7 @@ body, html {
 .main-dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; width: 100%; }
 @media (max-width: 900px) { .main-dash-grid { grid-template-columns: 1fr; } }
 
-/* ADMIN CONTROL BAR (HIDDEN BY DEFAULT) */
+/* ADMIN CONTROL BAR */
 .admin-controls {
     display: none; width: 100%; background: rgba(250, 204, 21, 0.08);
     border: 1px dashed var(--accent-gold); border-radius: 12px; padding: 15px 20px;
@@ -192,8 +191,9 @@ body, html {
             <h4>⚡ ADMIN PANEL CONTROLS (Prem Acharya)</h4>
             <div class="admin-btn-group">
                 <button class="admin-btn" id="btnNewProject">+ Add New Project</button>
-                <button class="admin-btn" id="btnUploadPaper">📄 Upload Research Paper</button>
+                <button class="admin-btn" id="btnUploadPaper">📄 Upload Research Paper (PDF)</button>
                 <button class="admin-btn" id="btnManageFeedback">💬 View Peer Messages</button>
+                <input type="file" id="paperFileInput" accept="application/pdf" style="display:none;">
             </div>
         </div>
 
@@ -201,11 +201,11 @@ body, html {
         <div class="metrics-grid">
             <div class="cyber-card metric-card">
                 <h4>Active Publications</h4>
-                <div class="value">03</div>
+                <div class="value" id="countPapers">00</div>
             </div>
             <div class="cyber-card metric-card">
                 <h4>Engineered Projects</h4>
-                <div class="value">12</div>
+                <div class="value" id="countProjects">00</div>
             </div>
             <div class="cyber-card metric-card">
                 <h4>Open Source Repos</h4>
@@ -219,29 +219,30 @@ body, html {
 
         <!-- MAIN PANELS -->
         <div class="main-dash-grid">
-            <!-- LEFT PANEL -->
-            <div class="cyber-card">
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
-                    <h3 style="margin:0; color:var(--accent-cyan);">Recent Pre-prints & Software</h3>
-                    <span class="tag">VERIFIED WORK</span>
-                </div>
-                <div class="item-list">
-                    <div class="item-box">
-                        <h5>Embedded Hardware & Circuit Fundamentals</h5>
-                        <p>Research and practical measurements on circuit fundamentals, meters, and microcontrollers.</p>
-                        <span class="tag">Computer Engineering</span>
-                        <span class="tag">Hardware</span>
+            <!-- LEFT PANEL: PROJECTS & PAPERS -->
+            <div style="display:flex; flex-direction:column; gap:20px;">
+                <div class="cyber-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <h3 style="margin:0; color:var(--accent-cyan);">Engineered Projects</h3>
+                        <span class="tag">VERIFIED WORK</span>
                     </div>
-                    <div class="item-box">
-                        <h5>High-Performance Micro-architecture Study</h5>
-                        <p>Analysis of laptop GPU/CPU processing capabilities and edge computing models.</p>
-                        <span class="tag">Hardware</span>
-                        <span class="tag">Benchmarking</span>
+                    <div class="item-list" id="projectList">
+                        <p style="color:var(--text-muted); font-size:13px;">Loading projects...</p>
+                    </div>
+                </div>
+
+                <div class="cyber-card">
+                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                        <h3 style="margin:0; color:var(--accent-gold);">Research Publications (PDFs)</h3>
+                        <span class="tag" style="color:var(--accent-gold); background:rgba(250,204,21,0.1);">PAPERS</span>
+                    </div>
+                    <div class="item-list" id="paperList">
+                        <p style="color:var(--text-muted); font-size:13px;">Loading research publications...</p>
                     </div>
                 </div>
             </div>
 
-            <!-- RIGHT PANEL -->
+            <!-- RIGHT PANEL: TERMINAL & PEER MESSAGE FORM -->
             <div style="display: flex; flex-direction: column; gap: 20px;">
                 <div class="cyber-card terminal-card">
                     <div class="terminal-header">
@@ -256,11 +257,15 @@ body, html {
                     </div>
                 </div>
 
+                <!-- PEER MESSAGE FORM (EVERYONE CAN USE) -->
                 <div class="cyber-card">
-                    <h3 style="margin:0 0 10px 0; color:var(--accent-cyan);">Peer Network Notice</h3>
-                    <p style="font-size:13px; color: var(--text-muted);" id="peerNotice">
-                        Welcome to Prem's portal. Registered users can view active research projects and leave peer reviews.
+                    <h3 style="margin:0 0 10px 0; color:var(--accent-cyan);">Send Message to Prem</h3>
+                    <p style="font-size:12px; color: var(--text-muted); margin-bottom: 12px;">
+                        Have feedback, project inquiries, or academic collaboration notes? Send a direct message.
                     </p>
+                    <textarea id="peerMsgInput" class="peer-input" rows="3" placeholder="Write your message here..."></textarea>
+                    <button id="btnSendMessage" class="cyber-btn" style="font-size:12px; padding:8px;">Send Message</button>
+                    <div id="peerFormFeedback" class="msg-box"></div>
                 </div>
             </div>
         </div>
@@ -272,11 +277,12 @@ body, html {
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-// Replace with your valid Anon Key copied from your Supabase Dashboard
 const supabaseUrl = "https://jbbfsyyvwqnmkeqpsxyb.supabase.co";
 const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiYmZzeXl2d3FubWtlcXBzeHliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2ODY3MzYsImV4cCI6MjA4NTI2MjczNn0.01zWZRgFBh4B1_Z94n1ytz8FRXEHbnHrt3-uY77r0Bs"; 
 
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+let currentUser = null;
 
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
@@ -287,125 +293,204 @@ const regMsg = document.getElementById("regMsg");
 const userBadge = document.getElementById("userBadge");
 const adminControls = document.getElementById("adminControls");
 const terminalConsole = document.getElementById("terminalConsole");
+const fileInput = document.getElementById("paperFileInput");
 
 // TOGGLES
 document.getElementById("showRegister").addEventListener("click", () => {
-    loginForm.style.display = "none";
-    registerForm.style.display = "block";
+    loginForm.style.display = "none"; registerForm.style.display = "block";
 });
 document.getElementById("showLogin").addEventListener("click", () => {
-    loginForm.style.display = "block";
-    registerForm.style.display = "none";
+    loginForm.style.display = "block"; registerForm.style.display = "none";
 });
 
-// ROUTE USER BASED ON ROLE
+// FETCH PROJECTS & PAPERS
+async function loadData() {
+    // 1. Projects
+    const projectList = document.getElementById("projectList");
+    const { data: projects } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
+    
+    if (projects && projects.length > 0) {
+        document.getElementById("countProjects").textContent = String(projects.length).padStart(2, '0');
+        projectList.innerHTML = "";
+        projects.forEach(p => {
+            const tags = p.tags ? p.tags.map(t => `<span class="tag">${t.trim()}</span>`).join(" ") : "";
+            projectList.innerHTML += `
+                <div class="item-box">
+                    <h5>${p.title}</h5>
+                    <p>${p.description}</p>
+                    ${tags}
+                    ${p.link ? `<br><a href="${p.link}" target="_blank" style="color:var(--accent-cyan); font-size:12px; margin-top:6px; display:inline-block;">🔗 View Project</a>` : ''}
+                </div>`;
+        });
+    } else {
+        projectList.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">No public projects listed yet.</p>`;
+    }
+
+    // 2. Research Papers
+    const paperList = document.getElementById("paperList");
+    const { data: papers } = await supabase.from('research_papers').select('*').order('created_at', { ascending: false });
+    
+    if (papers && papers.length > 0) {
+        document.getElementById("countPapers").textContent = String(papers.length).padStart(2, '0');
+        paperList.innerHTML = "";
+        papers.forEach(paper => {
+            paperList.innerHTML += `
+                <div class="item-box" style="border-left: 3px solid var(--accent-gold);">
+                    <h5>📄 ${paper.title}</h5>
+                    <a href="${paper.file_url}" target="_blank" style="color:var(--accent-gold); font-size:12px; text-decoration:underline;">📥 Download / View PDF</a>
+                </div>`;
+        });
+    } else {
+        paperList.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">No research papers uploaded yet.</p>`;
+    }
+}
+
+// ROUTE USER
 function renderDashboardForUser(user) {
+    currentUser = user;
     const role = user?.user_metadata?.role || "guest";
     const name = user?.user_metadata?.full_name || user.email;
 
     if (role === "admin") {
-        // ADMIN MODE (Prem)
         userBadge.textContent = `👑 ADMIN: ${user.email}`;
         userBadge.className = "user-badge badge-admin";
         adminControls.style.display = "block";
-        terminalConsole.innerHTML = `
-            > sys.auth("ROOT_ADMIN")<br>
-            > user: Prem Acharya<br>
-            > privilages: UNRESTRICTED<br>
-            > admin panel online.
-        `;
+        terminalConsole.innerHTML = `> sys.auth("ROOT_ADMIN")<br>> user: Prem Acharya<br>> privilages: UNRESTRICTED<br>> admin panel online.`;
     } else {
-        // GUEST / PEER MODE
         userBadge.textContent = `PEER: ${user.email}`;
         userBadge.className = "user-badge badge-guest";
         adminControls.style.display = "none";
-        terminalConsole.innerHTML = `
-            > sys.auth("PEER_USER")<br>
-            > welcome: ${name}<br>
-            > access: READ_ONLY_RESEARCH<br>
-            > session ready.
-        `;
+        terminalConsole.innerHTML = `> sys.auth("PEER_USER")<br>> welcome: ${name}<br>> access: READ_ONLY_RESEARCH<br>> session ready.`;
     }
 
     authCard.style.display = "none";
     dashboard.style.display = "flex";
+    loadData();
 }
 
-// LOGIN ACTION
+// AUTH ACTIONS
 loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    loginMsg.style.color = "#f59e0b";
-    loginMsg.textContent = "Authenticating...";
-
-    const email = document.getElementById("loginEmail").value.trim();
-    const password = document.getElementById("loginPassword").value;
-
-    const { data, error } = await supabase.auth.signInWithPassword({ email, password });
-
+    loginMsg.style.color = "#f59e0b"; loginMsg.textContent = "Authenticating...";
+    const { data, error } = await supabase.auth.signInWithPassword({
+        email: document.getElementById("loginEmail").value.trim(),
+        password: document.getElementById("loginPassword").value
+    });
     if (error) {
-        loginMsg.style.color = "#ef4444";
-        loginMsg.textContent = "❌ " + error.message;
+        loginMsg.style.color = "#ef4444"; loginMsg.textContent = "❌ " + error.message;
     } else {
-        loginMsg.style.color = "#10b981";
-        loginMsg.textContent = "✅ Success!";
-        setTimeout(() => {
-            renderDashboardForUser(data.user);
-        }, 800);
+        loginMsg.style.color = "#10b981"; loginMsg.textContent = "✅ Success!";
+        setTimeout(() => { renderDashboardForUser(data.user); }, 800);
     }
 });
 
-// REGISTER ACTION
 registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    regMsg.style.color = "#f59e0b";
-    regMsg.textContent = "Registering user...";
-
-    const name = document.getElementById("regName").value.trim();
-    const email = document.getElementById("regEmail").value.trim();
-    const password = document.getElementById("regPassword").value;
-
+    regMsg.style.color = "#f59e0b"; regMsg.textContent = "Registering...";
     const { data, error } = await supabase.auth.signUp({
-        email, password, options: { data: { full_name: name, role: "guest" } }
+        email: document.getElementById("regEmail").value.trim(),
+        password: document.getElementById("regPassword").value,
+        options: { data: { full_name: document.getElementById("regName").value.trim(), role: "guest" } }
     });
-
     if (error) {
-        regMsg.style.color = "#ef4444";
-        regMsg.textContent = "❌ " + error.message;
+        regMsg.style.color = "#ef4444"; regMsg.textContent = "❌ " + error.message;
     } else {
-        regMsg.style.color = "#10b981";
-        regMsg.textContent = "✅ Registered! Log in now.";
+        regMsg.style.color = "#10b981"; regMsg.textContent = "✅ Account created! Log in now.";
         registerForm.reset();
-        setTimeout(() => {
-            registerForm.style.display = "none";
-            loginForm.style.display = "block";
-        }, 1500);
+        setTimeout(() => { registerForm.style.display = "none"; loginForm.style.display = "block"; }, 1500);
     }
 });
 
-// ADMIN ACTION BUTTON HANDLERS
-document.getElementById("btnNewProject").addEventListener("click", () => alert("Admin Action: Opening Project Creator..."));
-document.getElementById("btnUploadPaper").addEventListener("click", () => alert("Admin Action: Opening Paper Uploader..."));
-document.getElementById("btnManageFeedback").addEventListener("click", () => alert("Admin Action: Fetching Peer Messages..."));
+// PEER SEND MESSAGE
+document.getElementById("btnSendMessage").addEventListener("click", async () => {
+    const feedback = document.getElementById("peerFormFeedback");
+    const msg = document.getElementById("peerMsgInput").value.trim();
+    if (!msg) return alert("Please type a message first.");
 
-// LOGOUT AND HOME
+    feedback.style.color = "#f59e0b";
+    feedback.textContent = "Sending...";
+
+    const { error } = await supabase.from("peer_messages").insert([
+        { sender_email: currentUser.email, message: msg }
+    ]);
+
+    if (error) {
+        feedback.style.color = "#ef4444";
+        feedback.textContent = "❌ Failed: " + error.message;
+    } else {
+        feedback.style.color = "#10b981";
+        feedback.textContent = "✅ Message sent to Prem!";
+        document.getElementById("peerMsgInput").value = "";
+    }
+});
+
+// ADMIN: ADD PROJECT
+document.getElementById("btnNewProject").addEventListener("click", async () => {
+    const title = prompt("Project Title:"); if (!title) return;
+    const description = prompt("Description:");
+    const tagsInput = prompt("Tags (comma separated):");
+    const link = prompt("URL / GitHub Link (optional):");
+    const tags = tagsInput ? tagsInput.split(",") : [];
+
+    const { error } = await supabase.from("projects").insert([{ title, description, tags, link }]);
+    if (error) alert("Error: " + error.message);
+    else { alert("🚀 Project Published!"); loadData(); }
+});
+
+// ADMIN: UPLOAD RESEARCH PDF
+document.getElementById("btnUploadPaper").addEventListener("click", () => fileInput.click());
+
+fileInput.addEventListener("change", async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    const paperTitle = prompt("Enter Research Paper Title:", file.name.replace(".pdf", ""));
+    if (!paperTitle) return;
+
+    const filePath = `papers/${Date.now()}_${file.name}`;
+    
+    // 1. Upload to Supabase Storage Bucket
+    const { data: uploadData, error: uploadError } = await supabase.storage
+        .from("research_papers")
+        .upload(filePath, file);
+
+    if (uploadError) return alert("PDF Upload Failed: " + uploadError.message);
+
+    // 2. Get Public URL
+    const { data: publicUrlData } = supabase.storage
+        .from("research_papers")
+        .getPublicUrl(filePath);
+
+    // 3. Save Record in Database
+    const { error: dbError } = await supabase.from("research_papers").insert([
+        { title: paperTitle, file_url: publicUrlData.publicUrl }
+    ]);
+
+    if (dbError) alert("Database save failed: " + dbError.message);
+    else { alert("📄 Research Paper Uploaded Successfully!"); loadData(); }
+});
+
+// ADMIN: VIEW PEER MESSAGES
+document.getElementById("btnManageFeedback").addEventListener("click", async () => {
+    const { data: messages, error } = await supabase.from("peer_messages").select("*").order("created_at", { ascending: false });
+    if (error) alert("Error: " + error.message);
+    else if (!messages || messages.length === 0) alert("No peer messages received yet.");
+    else alert("📩 PEER MESSAGES:\n\n" + messages.map(m => `[${m.sender_email}]: ${m.message}`).join("\n\n"));
+});
+
+// LOGOUT & HOME NAVIGATION
 document.getElementById("logoutBtn").addEventListener("click", async () => {
     await supabase.auth.signOut();
-    dashboard.style.display = "none";
-    authCard.style.display = "block";
+    dashboard.style.display = "none"; authCard.style.display = "block";
 });
-document.getElementById("homeBtn").addEventListener("click", () => {
-    window.location.href = "index.html";
-});
+document.getElementById("homeBtn").addEventListener("click", () => { window.location.href = "index.html"; });
 </script>
 
 <script>
-// PARTICLES
 particlesJS("particles-js", {
   "particles": {
-    "number": { "value": 80 },
-    "color": { "value": "#6366f1" },
-    "shape": { "type": "circle" },
-    "opacity": { "value": 0.5 },
+    "number": { "value": 80 }, "color": { "value": "#6366f1" },
+    "shape": { "type": "circle" }, "opacity": { "value": 0.5 },
     "size": { "value": 3 },
     "line_linked": { "enable": true, "distance": 150, "color": "#6366f1", "opacity": 0.2, "width": 1 },
     "move": { "enable": true, "speed": 1.5 }
