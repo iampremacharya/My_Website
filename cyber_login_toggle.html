@@ -559,6 +559,7 @@ body, html {
 
     <!-- AUTH CARD -->
     <div class="cyber-card auth-card" id="authCard">
+        <div id="paperGateNotice" style="display:none; margin-bottom:14px; padding:10px 12px; border-radius:8px; background:rgba(249,115,22,0.12); border:1px solid rgba(249,115,22,0.4); color:#fed7aa; font-size:12px; font-family:'Fira Code', monospace;"></div>
         <!-- LOGIN FORM -->
         <form id="loginForm">
             <h2>Prem Acharya Hub</h2>
@@ -776,6 +777,47 @@ const MAX_PDF_BYTES = 25 * 1024 * 1024;
 let currentUser = null;
 let isAdmin = false;
 let isRecoveryFlow = false;
+
+const PAPER_MATCHERS = {
+    "mfc": {
+        label: "Microbial Fuel Cell Research Paper",
+        keywords: ["mfc", "microbial"]
+    },
+    "ram-pump": {
+        label: "Hydraulic Ram Pump Research Paper",
+        keywords: ["ram", "hydraulic"]
+    }
+};
+
+const requestedPaperKey = (new URLSearchParams(window.location.search).get("paper") || "").toLowerCase();
+const paperGateNotice = document.getElementById("paperGateNotice");
+if (paperGateNotice && PAPER_MATCHERS[requestedPaperKey]) {
+    paperGateNotice.style.display = "block";
+    paperGateNotice.textContent = `🔒 Sign in or register to open: ${PAPER_MATCHERS[requestedPaperKey].label}`;
+}
+
+async function redirectToRequestedPaperIfAny() {
+    const matcher = PAPER_MATCHERS[requestedPaperKey];
+    if (!matcher) return false;
+
+    const { data: papers, error } = await supabase
+        .from("research_papers")
+        .select("title, file_url")
+        .order("created_at", { ascending: false });
+
+    if (error || !Array.isArray(papers)) return false;
+
+    const match = papers.find(p => {
+        const haystack = `${p.title || ""} ${p.file_url || ""}`.toLowerCase();
+        return matcher.keywords.some(kw => haystack.includes(kw));
+    });
+
+    if (match && window.isSafeHttpUrl(match.file_url)) {
+        window.location.replace(match.file_url.trim());
+        return true;
+    }
+    return false;
+}
 
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
@@ -1125,6 +1167,9 @@ async function deletePaper(paper) {
 // RENDER DASHBOARD
 async function renderDashboardForUser(user) {
     currentUser = user;
+    if (await redirectToRequestedPaperIfAny()) {
+        return;
+    }
     authCard.style.display = "none";
     dashboard.style.display = "flex";
     userBadge.textContent = "Loading profile...";
@@ -1198,7 +1243,7 @@ registerForm.addEventListener("submit", async (e) => {
     btn.disabled = true;
 
     try {
-        const emailRedirectTo = window.location.href.split("#")[0].split("?")[0];
+        const emailRedirectTo = window.location.href.split("#")[0];
         const { data, error } = await supabase.auth.signUp({
             email: document.getElementById("regEmail").value.trim(),
             password: document.getElementById("regPassword").value,
