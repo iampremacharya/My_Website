@@ -212,7 +212,19 @@ drop policy if exists "feedback_insert_public" on public.feedback;
 create policy "feedback_insert_public"
   on public.feedback for insert
   to anon, authenticated
-  with check (true);
+  with check (
+    char_length(trim(name)) between 1 and 150
+    and char_length(trim(coalesce(email, ''))) between 3 and 254
+    and trim(coalesce(email, '')) ~* '^[^@\s]+@[^@\s]+\.[^@\s]+$'
+    and char_length(trim(coalesce(message, ''))) between 1 and 3000
+  );
+
+-- Defense-in-depth: revoke unneeded table-level privileges from anon
+revoke select, update, delete on public.feedback from anon;
+revoke select, insert, update, delete on public.peer_messages from anon;
+revoke select, insert, update, delete on public.profiles from anon;
+revoke insert, update, delete on public.projects from anon;
+revoke insert, update, delete on public.research_papers from anon;
 
 drop policy if exists "feedback_select_admin" on public.feedback;
 create policy "feedback_select_admin"
