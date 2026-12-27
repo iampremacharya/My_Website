@@ -10,7 +10,7 @@
 <meta name="author" content="Prem Acharya">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://jbbfsyyvwqnmkeqpsxyb.supabase.co wss://jbbfsyyvwqnmkeqpsxyb.supabase.co https://esm.sh; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://challenges.cloudflare.com; connect-src 'self' https://jbbfsyyvwqnmkeqpsxyb.supabase.co wss://jbbfsyyvwqnmkeqpsxyb.supabase.co https://esm.sh; object-src 'none'; base-uri 'self'; form-action 'self';">
 
 <meta name="robots" content="index, follow">
 <link rel="canonical" href="https://www.acharyaprem.com.np/">
@@ -1780,9 +1780,11 @@ footer {
         <h3 style="font-size: 1.4rem; font-weight: 700; margin: 0.4rem 0 1.25rem;">Send Feedback</h3>
 
         <form id="feedbackForm">
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;">
           <input type="text" name="name" class="field-control" placeholder="Full Name" required>
           <input type="email" name="email" class="field-control" placeholder="Email Address" required>
           <textarea name="message" class="field-control" placeholder="Message Details" rows="4" required></textarea>
+          <div id="feedbackTurnstile" style="margin: 10px 0; display: flex; justify-content: center;"></div>
           <button type="submit" class="btn-primary" id="feedbackSubmitBtn" style="width: 100%;">Submit Message</button>
           <p id="feedbackMessage" role="status" aria-live="polite" style="margin-top: 12px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--brand-orange); text-align: center;"></p>
         </form>
@@ -1803,9 +1805,11 @@ footer {
     <h3 id="registerModalTitle" style="font-size: 1.5rem; font-weight: 700; margin: 0.35rem 0 1.25rem;">Register</h3>
 
     <form id="registerForm">
+      <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;pointer-events:none;">
       <input type="text" name="name" class="field-control" placeholder="Full Name" autocomplete="name" required>
       <input type="email" name="email" class="field-control" placeholder="Email Address" autocomplete="email" required>
       <input type="password" name="password" class="field-control" placeholder="Password (min. 6 characters)" autocomplete="new-password" minlength="6" required>
+      <div id="registerTurnstile" style="margin: 10px 0; display: flex; justify-content: center;"></div>
       <button type="submit" class="btn-primary" id="registerSubmitBtn" style="width: 100%;">Create Account</button>
       <p id="registerMessage" role="status" aria-live="polite" style="margin-top: 12px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--brand-orange); text-align: center;"></p>
       <p style="margin-top: 14px; text-align: center; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">
@@ -1985,26 +1989,41 @@ const ERROR_COLOR = "#f97316";
 
 const registerForm = document.getElementById('registerForm');
 const registerSubmitBtn = document.getElementById('registerSubmitBtn');
+const registerTurnstile = window.TurnstileHelper.mount(document.getElementById('registerTurnstile'));
 
 registerForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (registerForm.website && registerForm.website.value.trim() !== "") {
+    return;
+  }
 
   const registerMessage = document.getElementById('registerMessage');
+  const captchaToken = registerTurnstile.getToken();
+  if (registerTurnstile.isEnabled() && !captchaToken) {
+    registerMessage.style.color = ERROR_COLOR;
+    registerMessage.textContent = "❌ Please complete the security verification.";
+    return;
+  }
+
   registerMessage.style.color = "var(--text-muted)";
   registerMessage.textContent = "Processing...";
   registerSubmitBtn.disabled = true;
 
   try {
     const emailRedirectTo = new URL("cyber_login_toggle.html", window.location.href).href;
+    const signUpOptions = {
+      emailRedirectTo,
+      data: {
+        full_name: registerForm.name.value.trim()
+      }
+    };
+    if (captchaToken) {
+      signUpOptions.captchaToken = captchaToken;
+    }
     const { data, error } = await supabase.auth.signUp({
       email: registerForm.email.value.trim(),
       password: registerForm.password.value,
-      options: {
-        emailRedirectTo,
-        data: {
-          full_name: registerForm.name.value.trim()
-        }
-      }
+      options: signUpOptions
     });
 
     if (error) {
@@ -2027,17 +2046,37 @@ registerForm.addEventListener('submit', async (e) => {
     registerMessage.style.color = ERROR_COLOR;
     registerMessage.textContent = "❌ " + window.formatBackendError(err);
   } finally {
+    registerTurnstile.reset();
     registerSubmitBtn.disabled = false;
   }
 });
 
 const feedbackForm = document.getElementById('feedbackForm');
 const feedbackSubmitBtn = document.getElementById('feedbackSubmitBtn');
+const feedbackTurnstile = window.TurnstileHelper.mount(document.getElementById('feedbackTurnstile'));
+let lastFeedbackSubmittedAt = 0;
 
 feedbackForm.addEventListener('submit', async (e) => {
   e.preventDefault();
+  if (feedbackForm.website && feedbackForm.website.value.trim() !== "") {
+    return;
+  }
 
   const feedbackMessage = document.getElementById('feedbackMessage');
+  const now = Date.now();
+  if (now - lastFeedbackSubmittedAt < 15000) {
+    feedbackMessage.style.color = ERROR_COLOR;
+    feedbackMessage.textContent = "Please wait a few seconds before sending another message.";
+    return;
+  }
+
+  const captchaToken = feedbackTurnstile.getToken();
+  if (feedbackTurnstile.isEnabled() && !captchaToken) {
+    feedbackMessage.style.color = ERROR_COLOR;
+    feedbackMessage.textContent = "❌ Please complete the security verification.";
+    return;
+  }
+
   feedbackMessage.style.color = "var(--text-muted)";
   feedbackMessage.textContent = "Submitting...";
   feedbackSubmitBtn.disabled = true;
@@ -2055,6 +2094,7 @@ feedbackForm.addEventListener('submit', async (e) => {
       feedbackMessage.style.color = ERROR_COLOR;
       feedbackMessage.textContent = "❌ " + window.formatBackendError(error);
     } else {
+      lastFeedbackSubmittedAt = Date.now();
       feedbackMessage.style.color = SUCCESS_COLOR;
       feedbackMessage.textContent = "✅ Message submitted successfully!";
       feedbackForm.reset();
@@ -2063,6 +2103,7 @@ feedbackForm.addEventListener('submit', async (e) => {
     feedbackMessage.style.color = ERROR_COLOR;
     feedbackMessage.textContent = "❌ " + window.formatBackendError(err);
   } finally {
+    feedbackTurnstile.reset();
     feedbackSubmitBtn.disabled = false;
   }
 });

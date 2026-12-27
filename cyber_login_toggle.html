@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://jbbfsyyvwqnmkeqpsxyb.supabase.co wss://jbbfsyyvwqnmkeqpsxyb.supabase.co https://esm.sh https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self';">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://esm.sh https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; frame-src https://challenges.cloudflare.com; connect-src 'self' https://jbbfsyyvwqnmkeqpsxyb.supabase.co wss://jbbfsyyvwqnmkeqpsxyb.supabase.co https://esm.sh https://api.github.com; object-src 'none'; base-uri 'self'; form-action 'self';">
 <title>Prem Acharya | Engineering &amp; Research Hub</title>
 <meta name="robots" content="noindex, nofollow">
 <link rel="icon" type="image/jpeg" href="me.jpg">
@@ -547,6 +547,21 @@ body, html {
     color: var(--text-muted);
     margin-top: 8px;
 }
+
+.hp-field {
+    position: absolute;
+    left: -9999px;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.turnstile-box {
+    margin: 10px 0 4px;
+    display: flex;
+    justify-content: center;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
 </head>
@@ -566,6 +581,7 @@ body, html {
             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Computer Engineering &amp; Research Portal</p>
             <input type="email" id="loginEmail" placeholder="user@domain.com" autocomplete="email" required>
             <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
+            <div id="loginTurnstile" class="turnstile-box"></div>
             <button type="submit" class="cyber-btn" id="loginSubmitBtn">Authenticate</button>
             <div id="loginMsg" class="msg-box" role="status" aria-live="polite"></div>
             <div style="margin-top: 15px; display: flex; justify-content: space-between; font-size: 12px;">
@@ -578,9 +594,11 @@ body, html {
         <form id="registerForm" style="display:none;">
             <h2>Register Account</h2>
             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Join the Academic Network</p>
+            <input type="text" id="regCompanyHp" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" placeholder="Leave blank">
             <input type="text" id="regName" placeholder="Full Name" autocomplete="name" required>
             <input type="email" id="regEmail" placeholder="Email Address" autocomplete="email" required>
             <input type="password" id="regPassword" placeholder="Password (min. 6 characters)" autocomplete="new-password" minlength="6" required>
+            <div id="regTurnstile" class="turnstile-box"></div>
             <button type="submit" class="cyber-btn" id="regSubmitBtn">Create Account</button>
             <div id="regMsg" class="msg-box" role="status" aria-live="polite"></div>
             <button type="button" class="toggle-link" id="showLoginFromReg">Already registered? Log In</button>
@@ -591,6 +609,7 @@ body, html {
             <h2>Reset Password</h2>
             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Enter your email to receive a recovery link</p>
             <input type="email" id="resetEmail" placeholder="user@domain.com" autocomplete="email" required>
+            <div id="resetTurnstile" class="turnstile-box"></div>
             <button type="submit" class="cyber-btn" id="resetSubmitBtn">Send Recovery Link</button>
             <div id="resetMsg" class="msg-box" role="status" aria-live="polite"></div>
             <button type="button" class="toggle-link" id="showLoginFromReset">Back to Login</button>
@@ -802,17 +821,30 @@ async function redirectToRequestedPaperIfAny() {
 
     const { data: papers, error } = await supabase
         .from("research_papers")
-        .select("title, file_url")
+        .select("title, file_url, storage_path")
         .order("created_at", { ascending: false });
 
     if (error || !Array.isArray(papers)) return false;
 
     const match = papers.find(p => {
-        const haystack = `${p.title || ""} ${p.file_url || ""}`.toLowerCase();
+        const haystack = `${p.title || ""} ${p.storage_path || ""} ${p.file_url || ""}`.toLowerCase();
         return matcher.keywords.some(kw => haystack.includes(kw));
     });
 
-    if (match && window.isSafeHttpUrl(match.file_url)) {
+    if (!match) return false;
+
+    const storagePath = window.getStoragePathFromPaper(match);
+    if (storagePath) {
+        const { data: signedData, error: signErr } = await supabase.storage
+            .from("research_papers")
+            .createSignedUrl(storagePath, 300);
+        if (!signErr && signedData?.signedUrl && window.isSafeHttpUrl(signedData.signedUrl)) {
+            window.location.replace(signedData.signedUrl);
+            return true;
+        }
+    }
+
+    if (window.isSafeHttpUrl(match.file_url)) {
         window.location.replace(match.file_url.trim());
         return true;
     }
@@ -1071,6 +1103,25 @@ async function loadData() {
             paperList.replaceChildren(createEmptyNote("Unable to load research papers right now.", true));
         } else if (papers && papers.length > 0) {
             countPapers.textContent = String(papers.length).padStart(2, "0");
+
+            const storagePaths = papers
+                .map(p => window.getStoragePathFromPaper(p))
+                .filter(Boolean);
+            const signedUrlMap = new Map();
+
+            if (storagePaths.length > 0) {
+                const { data: signedList } = await supabase.storage
+                    .from("research_papers")
+                    .createSignedUrls(storagePaths, 3600);
+                if (Array.isArray(signedList)) {
+                    for (const item of signedList) {
+                        if (item?.path && item?.signedUrl) {
+                            signedUrlMap.set(item.path, item.signedUrl);
+                        }
+                    }
+                }
+            }
+
             const nodes = papers.map(paper => {
                 const box = document.createElement("div");
                 box.className = "item-box";
@@ -1093,9 +1144,12 @@ async function loadData() {
 
                 box.appendChild(head);
 
-                if (window.isSafeHttpUrl(paper.file_url)) {
+                const storagePath = window.getStoragePathFromPaper(paper);
+                const resolvedUrl = (storagePath && signedUrlMap.get(storagePath)) || paper.file_url;
+
+                if (window.isSafeHttpUrl(resolvedUrl)) {
                     const linkEl = document.createElement("a");
-                    linkEl.href = paper.file_url.trim();
+                    linkEl.href = resolvedUrl.trim();
                     linkEl.target = "_blank";
                     linkEl.rel = "noopener noreferrer";
                     linkEl.textContent = "📥 Download / View PDF";
@@ -1209,18 +1263,32 @@ async function renderDashboardForUser(user) {
     await loadData();
 }
 
+const loginTurnstile = window.TurnstileHelper.mount(document.getElementById("loginTurnstile"), "dark");
+const regTurnstile = window.TurnstileHelper.mount(document.getElementById("regTurnstile"), "dark");
+const resetTurnstile = window.TurnstileHelper.mount(document.getElementById("resetTurnstile"), "dark");
+
 // LOGIN ACTION
 loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = document.getElementById("loginSubmitBtn");
+    const captchaToken = loginTurnstile.getToken();
+    if (loginTurnstile.isEnabled() && !captchaToken) {
+        setMsg(loginMsg, "❌ Please complete the security verification.", "var(--accent-red)");
+        return;
+    }
+
     setMsg(loginMsg, "Authenticating...", "#f59e0b");
     btn.disabled = true;
 
     try {
-        const { data, error } = await supabase.auth.signInWithPassword({
+        const authPayload = {
             email: document.getElementById("loginEmail").value.trim(),
             password: document.getElementById("loginPassword").value
-        });
+        };
+        if (captchaToken) {
+            authPayload.options = { captchaToken };
+        }
+        const { data, error } = await supabase.auth.signInWithPassword(authPayload);
         if (error) {
             setMsg(loginMsg, "❌ " + window.formatBackendError(error), "var(--accent-red)");
         } else if (data?.user) {
@@ -1231,6 +1299,7 @@ loginForm.addEventListener("submit", async (e) => {
     } catch (err) {
         setMsg(loginMsg, "❌ " + window.formatBackendError(err), "var(--accent-red)");
     } finally {
+        loginTurnstile.reset();
         btn.disabled = false;
     }
 });
@@ -1238,19 +1307,32 @@ loginForm.addEventListener("submit", async (e) => {
 // REGISTER ACTION
 registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
+    if (document.getElementById("regCompanyHp").value.trim() !== "") {
+        return;
+    }
     const btn = document.getElementById("regSubmitBtn");
+    const captchaToken = regTurnstile.getToken();
+    if (regTurnstile.isEnabled() && !captchaToken) {
+        setMsg(regMsg, "❌ Please complete the security verification.", "var(--accent-red)");
+        return;
+    }
+
     setMsg(regMsg, "Registering...", "#f59e0b");
     btn.disabled = true;
 
     try {
         const emailRedirectTo = window.location.href.split("#")[0];
+        const signUpOptions = {
+            emailRedirectTo,
+            data: { full_name: document.getElementById("regName").value.trim() }
+        };
+        if (captchaToken) {
+            signUpOptions.captchaToken = captchaToken;
+        }
         const { data, error } = await supabase.auth.signUp({
             email: document.getElementById("regEmail").value.trim(),
             password: document.getElementById("regPassword").value,
-            options: {
-                emailRedirectTo,
-                data: { full_name: document.getElementById("regName").value.trim() }
-            }
+            options: signUpOptions
         });
 
         if (error) {
@@ -1268,6 +1350,7 @@ registerForm.addEventListener("submit", async (e) => {
     } catch (err) {
         setMsg(regMsg, "❌ " + window.formatBackendError(err), "var(--accent-red)");
     } finally {
+        regTurnstile.reset();
         btn.disabled = false;
     }
 });
@@ -1276,13 +1359,23 @@ registerForm.addEventListener("submit", async (e) => {
 resetForm.addEventListener("submit", async (e) => {
     e.preventDefault();
     const btn = document.getElementById("resetSubmitBtn");
+    const captchaToken = resetTurnstile.getToken();
+    if (resetTurnstile.isEnabled() && !captchaToken) {
+        setMsg(resetMsg, "❌ Please complete the security verification.", "var(--accent-red)");
+        return;
+    }
+
     setMsg(resetMsg, "Sending link...", "#f59e0b");
     btn.disabled = true;
 
     try {
         const email = document.getElementById("resetEmail").value.trim();
         const redirectTo = window.location.href.split("#")[0].split("?")[0];
-        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
+        const resetOpts = { redirectTo };
+        if (captchaToken) {
+            resetOpts.captchaToken = captchaToken;
+        }
+        const { error } = await supabase.auth.resetPasswordForEmail(email, resetOpts);
 
         if (error) {
             setMsg(resetMsg, "❌ " + window.formatBackendError(error), "var(--accent-red)");
@@ -1293,6 +1386,7 @@ resetForm.addEventListener("submit", async (e) => {
     } catch (err) {
         setMsg(resetMsg, "❌ " + window.formatBackendError(err), "var(--accent-red)");
     } finally {
+        resetTurnstile.reset();
         btn.disabled = false;
     }
 });
@@ -1479,13 +1573,9 @@ document.getElementById("newPaperForm").addEventListener("submit", async (e) => 
             return;
         }
 
-        const { data: publicUrlData } = supabase.storage
-            .from("research_papers")
-            .getPublicUrl(storagePath);
-
         const { error: dbError } = await supabase.from("research_papers").insert([{
             title: paperTitle,
-            file_url: publicUrlData.publicUrl,
+            file_url: null,
             storage_path: storagePath
         }]);
 

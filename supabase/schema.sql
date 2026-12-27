@@ -123,11 +123,11 @@ create policy "projects_delete_admin"
   to authenticated
   using (public.is_admin());
 
--- 3. RESEARCH PAPERS TABLE (public read, admin write)
+-- 3. RESEARCH PAPERS TABLE (authenticated read only, admin write)
 create table if not exists public.research_papers (
   id uuid primary key default gen_random_uuid(),
   title text not null check (char_length(trim(title)) between 1 and 250),
-  file_url text not null check (file_url ~* '^https?://'),
+  file_url text check (file_url is null or file_url ~* '^https?://'),
   storage_path text,
   created_at timestamptz not null default now()
 );
@@ -135,12 +135,16 @@ create table if not exists public.research_papers (
 alter table public.research_papers
   add column if not exists storage_path text;
 
+alter table public.research_papers
+  alter column file_url drop not null;
+
 alter table public.research_papers enable row level security;
 
 drop policy if exists "research_papers_select_public" on public.research_papers;
-create policy "research_papers_select_public"
+drop policy if exists "research_papers_select_auth" on public.research_papers;
+create policy "research_papers_select_auth"
   on public.research_papers for select
-  to anon, authenticated
+  to authenticated
   using (true);
 
 drop policy if exists "research_papers_insert_admin" on public.research_papers;
@@ -224,7 +228,7 @@ revoke select, update, delete on public.feedback from anon;
 revoke select, insert, update, delete on public.peer_messages from anon;
 revoke select, insert, update, delete on public.profiles from anon;
 revoke insert, update, delete on public.projects from anon;
-revoke insert, update, delete on public.research_papers from anon;
+revoke select, insert, update, delete on public.research_papers from anon;
 
 drop policy if exists "feedback_select_admin" on public.feedback;
 create policy "feedback_select_admin"
@@ -238,18 +242,18 @@ create policy "feedback_delete_admin"
   to authenticated
   using (public.is_admin());
 
--- 6. STORAGE BUCKET FOR RESEARCH PAPERS (PDFs only, 25 MB limit)
+-- 6. STORAGE BUCKET FOR RESEARCH PAPERS (Private bucket: signed URLs for authenticated users only; PDFs only, 25 MB limit)
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-values ('research_papers', 'research_papers', true, 26214400, array['application/pdf'])
+values ('research_papers', 'research_papers', false, 26214400, array['application/pdf'])
 on conflict (id) do update
-set public = true,
+set public = false,
     file_size_limit = 26214400,
     allowed_mime_types = array['application/pdf'];
 
 drop policy if exists "research_papers_bucket_read" on storage.objects;
 create policy "research_papers_bucket_read"
   on storage.objects for select
-  to anon, authenticated
+  to authenticated
   using (bucket_id = 'research_papers');
 
 drop policy if exists "research_papers_bucket_insert_admin" on storage.objects;
