@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>The Future</title>
-<link rel="icon" type="image/jpeg" href="me.jpg">
+<link rel="icon" type="image/jpeg" href="../me.jpg">
 <link rel="stylesheet" href="explore.css">
 </head>
 
@@ -13,12 +13,13 @@
 <nav class="navbar">
   <div class="logo">MERP<span>.</span></div>
 
-  <div class="menu-toggle" id="menuToggle">
+  <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false" style="background:none;border:none;">
     ☰
-  </div>
+  </button>
 
   <ul class="nav-links" id="navLinks">
-    <li><a href="explore.html">Home</a></li>
+    <li><a href="../index.html">Main Site</a></li>
+    <li><a href="explore.html">Explore</a></li>
     <li><a href="future.html">Future</a></li>
     <li><a href="music.html">Music</a></li>
     <li><a href="ai.html">AI</a></li>
@@ -31,7 +32,7 @@
 
 <main>
   <p>Explore future technology, innovation, and the world ahead.</p>
-  <a class="button" href="explore.html">← Back to Home</a>
+  <a class="button" href="explore.html">← Back to Explore</a>
 </main>
 <footer>© 2026 Prem Acharya</footer>
 <script>
@@ -40,7 +41,8 @@ const navLinks = document.getElementById('navLinks');
 
 if(menuToggle){
   menuToggle.addEventListener('click', () => {
-    navLinks.classList.toggle('active');
+    const active = navLinks.classList.toggle('active');
+    menuToggle.setAttribute('aria-expanded', String(active));
   });
 }
 </script>

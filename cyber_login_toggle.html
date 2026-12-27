@@ -3,165 +3,571 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Prem Acharya | Engineering & Research Hub</title>
+<title>Prem Acharya | Engineering &amp; Research Hub</title>
+<meta name="robots" content="noindex, nofollow">
+<link rel="icon" type="image/jpeg" href="me.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Space+Grotesk:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
     --bg-dark: #0b0c10;
-    --card-bg: rgba(15, 23, 42, 0.75);
+    --card-bg: rgba(15, 23, 42, 0.78);
     --primary-neon: #6366f1;
     --accent-cyan: #06b6d4;
     --accent-green: #10b981;
     --accent-gold: #facc15;
+    --accent-red: #ef4444;
     --text-main: #f8fafc;
     --text-muted: #94a3b8;
     --border-glow: rgba(99, 102, 241, 0.4);
 }
 
 body, html {
-    margin:0; padding:0; width:100%; height:100%;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    min-height: 100%;
     font-family: 'Space Grotesk', sans-serif;
-    background: var(--bg-dark); overflow-x: hidden; color: var(--text-main);
+    background: var(--bg-dark);
+    overflow-x: hidden;
+    color: var(--text-main);
 }
 
 /* BACKGROUNDS */
-#particles-js, #cubeCanvas, #matrixCanvas { position: fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
-.scanline { pointer-events:none; position:fixed; top:0; left:0; width:100%; height:100%; background: repeating-linear-gradient(transparent, transparent 2px, rgba(255,255,255,0.015) 3px); z-index:1; }
+#particles-js {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.scanline {
+    pointer-events: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: repeating-linear-gradient(transparent, transparent 2px, rgba(255, 255, 255, 0.015) 3px);
+    z-index: 1;
+}
 
 /* CONTAINER */
 .app-container {
-    position: relative; z-index: 10; width: 100%; min-height: 100vh;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 20px; box-sizing: border-box;
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
 }
 
 /* CARDS */
 .cyber-card {
     background: var(--card-bg);
     border: 1px solid var(--border-glow);
-    border-radius: 16px; padding: 25px;
+    border-radius: 16px;
+    padding: 25px;
     backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
     box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    position: relative; overflow: hidden;
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+    position: relative;
+    overflow: hidden;
+    box-sizing: border-box;
 }
+
 .cyber-card:hover {
     border-color: var(--accent-cyan);
-    box-shadow: 0 0 25px rgba(6, 182, 212, 0.3);
+    box-shadow: 0 0 25px rgba(6, 182, 212, 0.25);
 }
 
 /* AUTH FORM */
-.auth-card { width: 100%; max-width: 400px; text-align: center; }
-.auth-card h2 { margin-top: 0; color: var(--primary-neon); letter-spacing: 1px; }
-.auth-card input, .peer-input {
-    width: 100%; padding: 12px; margin: 8px 0; border: 1px solid rgba(255,255,255,0.1);
-    border-radius: 8px; background: rgba(0,0,0,0.4); color: #fff;
-    font-family: 'Fira Code', monospace; font-size: 13px; box-sizing: border-box;
+.auth-card {
+    width: 100%;
+    max-width: 410px;
+    text-align: center;
 }
-.auth-card input:focus, .peer-input:focus { outline: none; border-color: var(--accent-cyan); box-shadow: 0 0 10px var(--border-glow); }
+
+.auth-card h2 {
+    margin-top: 0;
+    color: var(--primary-neon);
+    letter-spacing: 1px;
+}
+
+.auth-card input,
+.peer-input,
+.modal-input {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    font-family: 'Fira Code', monospace;
+    font-size: 13px;
+    box-sizing: border-box;
+}
+
+.auth-card input:focus,
+.peer-input:focus,
+.modal-input:focus {
+    outline: none;
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 10px var(--border-glow);
+}
 
 .cyber-btn {
-    width: 100%; padding: 12px; margin-top: 10px; border: none; border-radius: 8px;
+    width: 100%;
+    padding: 12px;
+    margin-top: 10px;
+    border: none;
+    border-radius: 8px;
     background: linear-gradient(135deg, var(--primary-neon), var(--accent-cyan));
-    color: #fff; font-weight: 700; text-transform: uppercase; letter-spacing: 1px;
-    cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+    color: #fff;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
 }
-.cyber-btn:hover { transform: translateY(-2px); box-shadow: 0 5px 15px var(--border-glow); }
 
-.toggle-link { display: inline-block; margin-top: 15px; color: var(--text-muted); font-size: 13px; cursor: pointer; text-decoration: underline; }
-.toggle-link:hover { color: var(--accent-cyan); }
-.msg-box { margin-top: 10px; font-size: 13px; font-weight: 600; min-height: 18px; }
+.cyber-btn:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 5px 15px var(--border-glow);
+}
+
+.cyber-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.toggle-link {
+    display: inline-block;
+    margin-top: 15px;
+    color: var(--text-muted);
+    font-size: 13px;
+    cursor: pointer;
+    text-decoration: underline;
+    background: none;
+    border: none;
+    font-family: inherit;
+    padding: 0;
+}
+
+.toggle-link:hover {
+    color: var(--accent-cyan);
+}
+
+.back-home-link {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 12px;
+    font-family: 'Fira Code', monospace;
+    color: var(--text-muted);
+    text-decoration: none;
+    transition: color 0.2s;
+}
+
+.back-home-link:hover {
+    color: var(--accent-cyan);
+}
+
+.msg-box {
+    margin-top: 10px;
+    font-size: 13px;
+    font-weight: 600;
+    min-height: 18px;
+    line-height: 1.4;
+}
+
+.status-banner {
+    display: none;
+    width: 100%;
+    padding: 12px 16px;
+    border-radius: 10px;
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.45);
+    color: #fca5a5;
+    font-size: 13px;
+    font-family: 'Fira Code', monospace;
+    box-sizing: border-box;
+}
 
 /* DASHBOARD */
 .dashboard-container {
-    display: none; width: 100%; max-width: 1200px;
-    flex-direction: column; gap: 24px; margin: 20px auto;
+    display: none;
+    width: 100%;
+    max-width: 1200px;
+    flex-direction: column;
+    gap: 24px;
+    margin: 20px auto;
 }
 
 .dash-header {
-    display: flex; justify-content: space-between; align-items: center;
-    width: 100%; border-bottom: 1px solid var(--border-glow); padding-bottom: 15px;
-}
-.dash-header .user-badge {
-    font-family: 'Fira Code', monospace; padding: 6px 12px; border-radius: 6px;
-    font-size: 13px; background: rgba(0,0,0,0.5); border: 1px solid var(--border-glow);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    width: 100%;
+    border-bottom: 1px solid var(--border-glow);
+    padding-bottom: 15px;
 }
 
-.badge-admin { color: var(--accent-gold); border-color: var(--accent-gold) !important; }
-.badge-guest { color: var(--accent-cyan); border-color: var(--accent-cyan) !important; }
+.dash-header .user-badge {
+    display: inline-block;
+    margin-top: 6px;
+    font-family: 'Fira Code', monospace;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 13px;
+    background: rgba(0, 0, 0, 0.5);
+    border: 1px solid var(--border-glow);
+    word-break: break-word;
+}
+
+.badge-admin {
+    color: var(--accent-gold);
+    border-color: var(--accent-gold) !important;
+}
+
+.badge-guest {
+    color: var(--accent-cyan);
+    border-color: var(--accent-cyan) !important;
+}
 
 /* METRICS */
-.metrics-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 20px; width: 100%; }
-.metric-card h4 { margin: 0; color: var(--text-muted); font-size: 13px; text-transform: uppercase; font-family: 'Fira Code', monospace; }
-.metric-card .value { font-size: 30px; font-weight: 700; color: var(--text-main); margin: 10px 0 0 0; }
+.metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 20px;
+    width: 100%;
+}
+
+.metric-card h4 {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+    text-transform: uppercase;
+    font-family: 'Fira Code', monospace;
+}
+
+.metric-card .value {
+    font-size: 28px;
+    font-weight: 700;
+    color: var(--text-main);
+    margin: 10px 0 0 0;
+}
 
 /* MAIN GRID */
-.main-dash-grid { display: grid; grid-template-columns: 2fr 1fr; gap: 24px; width: 100%; }
-@media (max-width: 900px) { .main-dash-grid { grid-template-columns: 1fr; } }
+.main-dash-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 24px;
+    width: 100%;
+}
+
+@media (max-width: 900px) {
+    .main-dash-grid {
+        grid-template-columns: 1fr;
+    }
+}
 
 /* ADMIN CONTROL BAR */
 .admin-controls {
-    display: none; width: 100%; background: rgba(250, 204, 21, 0.08);
-    border: 1px dashed var(--accent-gold); border-radius: 12px; padding: 15px 20px;
-    box-sizing: border-box; margin-bottom: 10px;
+    display: none;
+    width: 100%;
+    background: rgba(250, 204, 21, 0.08);
+    border: 1px dashed var(--accent-gold);
+    border-radius: 12px;
+    padding: 15px 20px;
+    box-sizing: border-box;
 }
-.admin-controls h4 { margin: 0 0 10px 0; color: var(--accent-gold); font-size: 14px; font-family: 'Fira Code', monospace; }
-.admin-btn-group { display: flex; gap: 12px; flex-wrap: wrap; }
-.admin-btn {
-    padding: 8px 14px; border-radius: 6px; border: 1px solid var(--accent-gold);
-    background: rgba(0,0,0,0.5); color: var(--accent-gold); font-size: 12px;
-    font-family: 'Fira Code', monospace; cursor: pointer; transition: all 0.2s;
-}
-.admin-btn:hover { background: var(--accent-gold); color: #000; font-weight: 600; }
 
-.item-list { display: flex; flex-direction: column; gap: 15px; }
-.item-box {
-    background: rgba(0, 0, 0, 0.3); border: 1px solid rgba(255,255,255,0.05);
-    border-radius: 8px; padding: 15px; transition: border-color 0.2s;
+.admin-controls h4 {
+    margin: 0 0 10px 0;
+    color: var(--accent-gold);
+    font-size: 14px;
+    font-family: 'Fira Code', monospace;
 }
-.item-box:hover { border-color: var(--primary-neon); }
-.item-box h5 { margin: 0 0 6px 0; font-size: 16px; color: #fff; }
-.item-box p { margin: 0 0 10px 0; font-size: 13px; color: var(--text-muted); }
-.tag { display: inline-block; font-size: 11px; font-family: 'Fira Code', monospace; padding: 3px 8px; border-radius: 4px; background: rgba(99, 102, 241, 0.2); color: var(--primary-neon); }
+
+.admin-btn-group {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.admin-btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: 1px solid var(--accent-gold);
+    background: rgba(0, 0, 0, 0.5);
+    color: var(--accent-gold);
+    font-size: 12px;
+    font-family: 'Fira Code', monospace;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.admin-btn:hover {
+    background: var(--accent-gold);
+    color: #000;
+    font-weight: 600;
+}
+
+.item-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.item-box {
+    background: rgba(0, 0, 0, 0.3);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 8px;
+    padding: 15px;
+    transition: border-color 0.2s;
+}
+
+.item-box:hover {
+    border-color: var(--primary-neon);
+}
+
+.item-box-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.item-box h5 {
+    margin: 0 0 6px 0;
+    font-size: 16px;
+    color: #fff;
+    word-break: break-word;
+}
+
+.item-box p {
+    margin: 0 0 10px 0;
+    font-size: 13px;
+    color: var(--text-muted);
+    line-height: 1.5;
+    word-break: break-word;
+}
+
+.tags-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.tag {
+    display: inline-block;
+    font-size: 11px;
+    font-family: 'Fira Code', monospace;
+    padding: 3px 8px;
+    border-radius: 4px;
+    background: rgba(99, 102, 241, 0.2);
+    color: var(--primary-neon);
+}
+
+.danger-btn {
+    padding: 4px 10px;
+    border-radius: 6px;
+    border: 1px solid rgba(239, 68, 68, 0.5);
+    background: rgba(239, 68, 68, 0.12);
+    color: #fca5a5;
+    font-size: 11px;
+    font-family: 'Fira Code', monospace;
+    cursor: pointer;
+    flex-shrink: 0;
+}
+
+.danger-btn:hover {
+    background: var(--accent-red);
+    color: #fff;
+}
 
 /* TERMINAL WIDGET */
-.terminal-card { font-family: 'Fira Code', monospace; background: rgba(5, 5, 10, 0.85); }
-.terminal-header { display: flex; gap: 6px; margin-bottom: 12px; }
-.dot { width: 10px; height: 10px; border-radius: 50%; }
-.dot-red { background: #ef4444; } .dot-yellow { background: #f59e0b; } .dot-green { background: #10b981; }
-.terminal-body { font-size: 12px; color: var(--accent-green); line-height: 1.6; }
-
-.nav-actions { display: flex; gap: 12px; }
-.nav-btn {
-    padding: 8px 16px; border-radius: 6px; border: 1px solid var(--border-glow);
-    background: rgba(0,0,0,0.4); color: #fff; cursor: pointer; font-size: 13px;
+.terminal-card {
+    font-family: 'Fira Code', monospace;
+    background: rgba(5, 5, 10, 0.85);
 }
-.nav-btn:hover { background: var(--primary-neon); }
+
+.terminal-header {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 12px;
+}
+
+.dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+}
+
+.dot-red { background: #ef4444; }
+.dot-yellow { background: #f59e0b; }
+.dot-green { background: #10b981; }
+
+.terminal-body {
+    font-size: 12px;
+    color: var(--accent-green);
+    line-height: 1.7;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.nav-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.nav-btn {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: 1px solid var(--border-glow);
+    background: rgba(0, 0, 0, 0.45);
+    color: #fff;
+    cursor: pointer;
+    font-size: 13px;
+    font-family: inherit;
+    text-decoration: none;
+    transition: background 0.2s;
+}
+
+.nav-btn:hover {
+    background: var(--primary-neon);
+}
+
+/* MODALS */
+.modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(5, 6, 12, 0.78);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    box-sizing: border-box;
+}
+
+.modal-overlay.open {
+    display: flex;
+}
+
+.modal-box {
+    width: 100%;
+    max-width: 560px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: #0f172a;
+    border: 1px solid var(--border-glow);
+    border-radius: 16px;
+    padding: 24px;
+    box-sizing: border-box;
+    position: relative;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+}
+
+.modal-header h3 {
+    margin: 0;
+    color: var(--accent-cyan);
+}
+
+.modal-close {
+    background: transparent;
+    border: none;
+    color: var(--text-muted);
+    font-size: 24px;
+    cursor: pointer;
+    line-height: 1;
+    padding: 0 4px;
+}
+
+.modal-close:hover {
+    color: #fff;
+}
+
+.tab-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.tab-btn {
+    padding: 7px 14px;
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--text-muted);
+    font-family: 'Fira Code', monospace;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.tab-btn.active {
+    border-color: var(--accent-cyan);
+    color: var(--accent-cyan);
+    background: rgba(6, 182, 212, 0.12);
+}
+
+.msg-meta {
+    font-family: 'Fira Code', monospace;
+    font-size: 11px;
+    color: var(--accent-cyan);
+    margin-bottom: 6px;
+}
+
+.helper-label {
+    display: block;
+    text-align: left;
+    font-size: 12px;
+    font-family: 'Fira Code', monospace;
+    color: var(--text-muted);
+    margin-top: 8px;
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
 </head>
 <body>
 
 <div id="particles-js"></div>
-<canvas id="cubeCanvas"></canvas>
-<canvas id="matrixCanvas"></canvas>
 <div class="scanline"></div>
 
 <div class="app-container">
-    
+
     <!-- AUTH CARD -->
     <div class="cyber-card auth-card" id="authCard">
         <!-- LOGIN FORM -->
         <form id="loginForm">
             <h2>Prem Acharya Hub</h2>
-            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Computer Engineering & Research Portal</p>
-            <input type="email" id="loginEmail" placeholder="user@domain.com" required>
-            <input type="password" id="loginPassword" placeholder="••••••••" required>
-            <button type="submit" class="cyber-btn">Authenticate</button>
-            <div id="loginMsg" class="msg-box"></div>
+            <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Computer Engineering &amp; Research Portal</p>
+            <input type="email" id="loginEmail" placeholder="user@domain.com" autocomplete="email" required>
+            <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" required>
+            <button type="submit" class="cyber-btn" id="loginSubmitBtn">Authenticate</button>
+            <div id="loginMsg" class="msg-box" role="status" aria-live="polite"></div>
             <div style="margin-top: 15px; display: flex; justify-content: space-between; font-size: 12px;">
-                <span class="toggle-link" id="showReset" style="margin:0;">Forgot Password?</span>
-                <span class="toggle-link" id="showRegister" style="margin:0;">Request Access</span>
+                <button type="button" class="toggle-link" id="showReset" style="margin:0;">Forgot Password?</button>
+                <button type="button" class="toggle-link" id="showRegister" style="margin:0;">Request Access</button>
             </div>
         </form>
 
@@ -169,55 +575,59 @@ body, html {
         <form id="registerForm" style="display:none;">
             <h2>Register Account</h2>
             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Join the Academic Network</p>
-            <input type="text" id="regName" placeholder="Full Name" required>
-            <input type="email" id="regEmail" placeholder="Email Address" required>
-            <input type="password" id="regPassword" placeholder="Password" required>
-            <button type="submit" class="cyber-btn">Create Account</button>
-            <div id="regMsg" class="msg-box"></div>
-            <span class="toggle-link" id="showLoginFromReg">Already registered? Log In</span>
+            <input type="text" id="regName" placeholder="Full Name" autocomplete="name" required>
+            <input type="email" id="regEmail" placeholder="Email Address" autocomplete="email" required>
+            <input type="password" id="regPassword" placeholder="Password (min. 6 characters)" autocomplete="new-password" minlength="6" required>
+            <button type="submit" class="cyber-btn" id="regSubmitBtn">Create Account</button>
+            <div id="regMsg" class="msg-box" role="status" aria-live="polite"></div>
+            <button type="button" class="toggle-link" id="showLoginFromReg">Already registered? Log In</button>
         </form>
 
         <!-- RESET REQUEST FORM -->
         <form id="resetForm" style="display:none;">
             <h2>Reset Password</h2>
             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Enter your email to receive a recovery link</p>
-            <input type="email" id="resetEmail" placeholder="user@domain.com" required>
-            <button type="submit" class="cyber-btn">Send Recovery Link</button>
-            <div id="resetMsg" class="msg-box"></div>
-            <span class="toggle-link" id="showLoginFromReset">Back to Login</span>
+            <input type="email" id="resetEmail" placeholder="user@domain.com" autocomplete="email" required>
+            <button type="submit" class="cyber-btn" id="resetSubmitBtn">Send Recovery Link</button>
+            <div id="resetMsg" class="msg-box" role="status" aria-live="polite"></div>
+            <button type="button" class="toggle-link" id="showLoginFromReset">Back to Login</button>
         </form>
 
-        <!-- NEW PASSWORD FORM (Triggered automatically via reset email link) -->
+        <!-- NEW PASSWORD FORM (Triggered via recovery link) -->
         <form id="updatePasswordForm" style="display:none;">
             <h2>Set New Password</h2>
             <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 20px;">Enter your new password below</p>
-            <input type="password" id="newPassword" placeholder="New Password" required>
-            <button type="submit" class="cyber-btn">Update Password</button>
-            <div id="updateMsg" class="msg-box"></div>
+            <input type="password" id="newPassword" placeholder="New Password (min. 6 characters)" autocomplete="new-password" minlength="6" required>
+            <button type="submit" class="cyber-btn" id="updateSubmitBtn">Update Password</button>
+            <div id="updateMsg" class="msg-box" role="status" aria-live="polite"></div>
         </form>
+
+        <a href="index.html" class="back-home-link">← Back to Website</a>
     </div>
 
     <!-- MAIN DASHBOARD HUB -->
     <div class="dashboard-container" id="dashboard">
         <div class="dash-header">
             <div>
-                <h2 style="margin:0;">Engineering & Research Workspace</h2>
+                <h2 style="margin:0;">Engineering &amp; Research Workspace</h2>
                 <span class="user-badge" id="userBadge">Authenticating...</span>
             </div>
             <div class="nav-actions">
-                <button class="nav-btn" id="homeBtn">Website Home</button>
-                <button class="nav-btn" id="logoutBtn" style="border-color: #ef4444;">Logout</button>
+                <button type="button" class="nav-btn" id="refreshBtn">Refresh</button>
+                <a class="nav-btn" href="index.html">Website Home</a>
+                <button type="button" class="nav-btn" id="logoutBtn" style="border-color: var(--accent-red);">Logout</button>
             </div>
         </div>
 
-        <!-- SPECIAL ADMIN CONTROLS (Only visible to Prem) -->
+        <div class="status-banner" id="dashErrorBanner" role="alert"></div>
+
+        <!-- ADMIN CONTROLS (verified via public.profiles.role = 'admin' and RLS) -->
         <div class="admin-controls" id="adminControls">
             <h4>⚡ ADMIN PANEL CONTROLS (Prem Acharya)</h4>
             <div class="admin-btn-group">
-                <button class="admin-btn" id="btnNewProject">+ Add New Project</button>
-                <button class="admin-btn" id="btnUploadPaper">📄 Upload Research Paper (PDF)</button>
-                <button class="admin-btn" id="btnManageFeedback">💬 View Peer Messages</button>
-                <input type="file" id="paperFileInput" accept="application/pdf" style="display:none;">
+                <button type="button" class="admin-btn" id="btnNewProject">+ Add New Project</button>
+                <button type="button" class="admin-btn" id="btnUploadPaper">📄 Upload Research Paper (PDF)</button>
+                <button type="button" class="admin-btn" id="btnManageFeedback">💬 Messages &amp; Feedback</button>
             </div>
         </div>
 
@@ -225,19 +635,19 @@ body, html {
         <div class="metrics-grid">
             <div class="cyber-card metric-card">
                 <h4>Active Publications</h4>
-                <div class="value" id="countPapers">00</div>
+                <div class="value" id="countPapers">--</div>
             </div>
             <div class="cyber-card metric-card">
                 <h4>Engineered Projects</h4>
-                <div class="value" id="countProjects">00</div>
+                <div class="value" id="countProjects">--</div>
             </div>
             <div class="cyber-card metric-card">
-                <h4>Open Source Repos</h4>
-                <div class="value">08</div>
+                <h4>Public GitHub Repos</h4>
+                <div class="value" id="countRepos">--</div>
             </div>
             <div class="cyber-card metric-card">
-                <h4>Peer Network</h4>
-                <div class="value">124</div>
+                <h4 id="fourthMetricLabel">Access Level</h4>
+                <div class="value" id="fourthMetricValue">PEER</div>
             </div>
         </div>
 
@@ -246,7 +656,7 @@ body, html {
             <!-- LEFT PANEL: PROJECTS & PAPERS -->
             <div style="display:flex; flex-direction:column; gap:20px;">
                 <div class="cyber-card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:20px;">
                         <h3 style="margin:0; color:var(--accent-cyan);">Engineered Projects</h3>
                         <span class="tag">VERIFIED WORK</span>
                     </div>
@@ -256,7 +666,7 @@ body, html {
                 </div>
 
                 <div class="cyber-card">
-                    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:20px;">
                         <h3 style="margin:0; color:var(--accent-gold);">Research Publications (PDFs)</h3>
                         <span class="tag" style="color:var(--accent-gold); background:rgba(250,204,21,0.1);">PAPERS</span>
                     </div>
@@ -274,11 +684,8 @@ body, html {
                         <div class="dot dot-yellow"></div>
                         <div class="dot dot-green"></div>
                     </div>
-                    <div class="terminal-body" id="terminalConsole">
-                        > sys.init("Prem Acharya Hub")<br>
-                        > status: 200 OK<br>
-                        > checking session...
-                    </div>
+                    <div class="terminal-body" id="terminalConsole">&gt; sys.init("Prem Acharya Hub")
+&gt; checking session...</div>
                 </div>
 
                 <!-- PEER MESSAGE FORM -->
@@ -287,9 +694,11 @@ body, html {
                     <p style="font-size:12px; color: var(--text-muted); margin-bottom: 12px;">
                         Have feedback, project inquiries, or academic collaboration notes? Send a direct message.
                     </p>
-                    <textarea id="peerMsgInput" class="peer-input" rows="3" placeholder="Write your message here..."></textarea>
-                    <button id="btnSendMessage" class="cyber-btn" style="font-size:12px; padding:8px;">Send Message</button>
-                    <div id="peerFormFeedback" class="msg-box"></div>
+                    <form id="peerMessageForm">
+                        <textarea id="peerMsgInput" class="peer-input" rows="3" maxlength="3000" placeholder="Write your message here..." required></textarea>
+                        <button type="submit" id="btnSendMessage" class="cyber-btn" style="font-size:12px; padding:10px;">Send Message</button>
+                    </form>
+                    <div id="peerFormFeedback" class="msg-box" role="status" aria-live="polite"></div>
                 </div>
             </div>
         </div>
@@ -297,16 +706,74 @@ body, html {
 
 </div>
 
-<!-- SUPABASE MODULE -->
+<!-- MODAL: ADD PROJECT -->
+<div class="modal-overlay" id="projectModal" role="dialog" aria-modal="true" aria-labelledby="projectModalTitle">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="projectModalTitle">Add New Project</h3>
+            <button type="button" class="modal-close" data-close-modal="projectModal" aria-label="Close modal">&times;</button>
+        </div>
+        <form id="newProjectForm">
+            <label class="helper-label" for="projTitle">Title *</label>
+            <input type="text" id="projTitle" class="modal-input" maxlength="200" required placeholder="Project title">
+            <label class="helper-label" for="projDesc">Description</label>
+            <textarea id="projDesc" class="modal-input" rows="3" maxlength="2000" placeholder="Short technical summary"></textarea>
+            <label class="helper-label" for="projTags">Tags (comma separated)</label>
+            <input type="text" id="projTags" class="modal-input" placeholder="Python, AI, Systems">
+            <label class="helper-label" for="projLink">URL / GitHub Link (optional, https://)</label>
+            <input type="url" id="projLink" class="modal-input" placeholder="https://github.com/iampremacharya/...">
+            <button type="submit" class="cyber-btn" id="projSubmitBtn">Publish Project</button>
+            <div id="projModalMsg" class="msg-box" role="status" aria-live="polite"></div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: UPLOAD RESEARCH PAPER -->
+<div class="modal-overlay" id="paperModal" role="dialog" aria-modal="true" aria-labelledby="paperModalTitle">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h3 id="paperModalTitle">Upload Research Paper</h3>
+            <button type="button" class="modal-close" data-close-modal="paperModal" aria-label="Close modal">&times;</button>
+        </div>
+        <form id="newPaperForm">
+            <label class="helper-label" for="paperTitleInput">Paper Title *</label>
+            <input type="text" id="paperTitleInput" class="modal-input" maxlength="250" required placeholder="Research paper title">
+            <label class="helper-label" for="paperFileInput">PDF File * (max 25 MB)</label>
+            <input type="file" id="paperFileInput" class="modal-input" accept="application/pdf,.pdf" required>
+            <button type="submit" class="cyber-btn" id="paperSubmitBtn">Upload &amp; Publish</button>
+            <div id="paperModalMsg" class="msg-box" role="status" aria-live="polite"></div>
+        </form>
+    </div>
+</div>
+
+<!-- MODAL: INBOX (PEER MESSAGES & WEBSITE FEEDBACK) -->
+<div class="modal-overlay" id="inboxModal" role="dialog" aria-modal="true" aria-labelledby="inboxModalTitle">
+    <div class="modal-box" style="max-width: 680px;">
+        <div class="modal-header">
+            <h3 id="inboxModalTitle">Messages &amp; Website Feedback</h3>
+            <button type="button" class="modal-close" data-close-modal="inboxModal" aria-label="Close modal">&times;</button>
+        </div>
+        <div class="tab-row">
+            <button type="button" class="tab-btn active" id="tabPeerMsgs">Peer Messages</button>
+            <button type="button" class="tab-btn" id="tabSiteFeedback">Website Feedback</button>
+        </div>
+        <div class="item-list" id="inboxList">
+            <p style="color:var(--text-muted); font-size:13px;">Loading...</p>
+        </div>
+    </div>
+</div>
+
+<script src="supabase-config.js"></script>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-const supabaseUrl = "https://jbbfsyyvwqnmkeqpsxyb.supabase.co";
-const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiYmZzeXl2d3FubWtlcXBzeHliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2ODY3MzYsImV4cCI6MjA4NTI2MjczNn0.01zWZRgFBh4B1_Z94n1ytz8FRXEHbnHrt3-uY77r0Bs"; 
-
+const { supabaseUrl, supabaseAnonKey, githubUsername } = window.SITE_CONFIG;
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
 
+const MAX_PDF_BYTES = 25 * 1024 * 1024;
 let currentUser = null;
+let isAdmin = false;
+let isRecoveryFlow = false;
 
 const loginForm = document.getElementById("loginForm");
 const registerForm = document.getElementById("registerForm");
@@ -315,6 +782,7 @@ const updatePasswordForm = document.getElementById("updatePasswordForm");
 
 const authCard = document.getElementById("authCard");
 const dashboard = document.getElementById("dashboard");
+const dashErrorBanner = document.getElementById("dashErrorBanner");
 const loginMsg = document.getElementById("loginMsg");
 const regMsg = document.getElementById("regMsg");
 const resetMsg = document.getElementById("resetMsg");
@@ -323,256 +791,799 @@ const updateMsg = document.getElementById("updateMsg");
 const userBadge = document.getElementById("userBadge");
 const adminControls = document.getElementById("adminControls");
 const terminalConsole = document.getElementById("terminalConsole");
-const fileInput = document.getElementById("paperFileInput");
 
-// TOGGLES
+const projectModal = document.getElementById("projectModal");
+const paperModal = document.getElementById("paperModal");
+const inboxModal = document.getElementById("inboxModal");
+
+function setMsg(el, text, color) {
+    el.style.color = color || "var(--text-muted)";
+    el.textContent = text;
+}
+
+function showAuthForm(formToShow) {
+    [loginForm, registerForm, resetForm, updatePasswordForm].forEach(f => {
+        f.style.display = f === formToShow ? "block" : "none";
+    });
+    authCard.style.display = "block";
+    dashboard.style.display = "none";
+}
+
+function openModal(modalEl) {
+    modalEl.classList.add("open");
+}
+
+function closeModal(modalEl) {
+    modalEl.classList.remove("open");
+}
+
+document.querySelectorAll("[data-close-modal]").forEach(btn => {
+    btn.addEventListener("click", () => {
+        const target = document.getElementById(btn.getAttribute("data-close-modal"));
+        if (target) closeModal(target);
+    });
+});
+
+[projectModal, paperModal, inboxModal].forEach(m => {
+    m.addEventListener("click", (e) => {
+        if (e.target === m) closeModal(m);
+    });
+});
+
+window.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
+        [projectModal, paperModal, inboxModal].forEach(closeModal);
+    }
+});
+
+// AUTH FORM TOGGLES
 document.getElementById("showRegister").addEventListener("click", () => {
-    loginForm.style.display = "none"; resetForm.style.display = "none"; registerForm.style.display = "block";
+    setMsg(regMsg, "");
+    showAuthForm(registerForm);
 });
 document.getElementById("showLoginFromReg").addEventListener("click", () => {
-    registerForm.style.display = "none"; loginForm.style.display = "block";
+    setMsg(loginMsg, "");
+    showAuthForm(loginForm);
 });
 document.getElementById("showReset").addEventListener("click", () => {
-    loginForm.style.display = "none"; registerForm.style.display = "none"; resetForm.style.display = "block";
+    setMsg(resetMsg, "");
+    showAuthForm(resetForm);
 });
 document.getElementById("showLoginFromReset").addEventListener("click", () => {
-    resetForm.style.display = "none"; loginForm.style.display = "block";
+    setMsg(loginMsg, "");
+    showAuthForm(loginForm);
 });
 
-// FETCH PROJECTS & PAPERS
-async function loadData() {
-    // 1. Projects
-    const projectList = document.getElementById("projectList");
-    const { data: projects } = await supabase.from('projects').select('*').order('created_at', { ascending: false });
-    
-    if (projects && projects.length > 0) {
-        document.getElementById("countProjects").textContent = String(projects.length).padStart(2, '0');
-        projectList.innerHTML = "";
-        projects.forEach(p => {
-            const tags = p.tags ? p.tags.map(t => `<span class="tag">${t.trim()}</span>`).join(" ") : "";
-            projectList.innerHTML += `
-                <div class="item-box">
-                    <h5>${p.title}</h5>
-                    <p>${p.description}</p>
-                    ${tags}
-                    ${p.link ? `<br><a href="${p.link}" target="_blank" style="color:var(--accent-cyan); font-size:12px; margin-top:6px; display:inline-block;">🔗 View Project</a>` : ''}
-                </div>`;
-        });
+function setBannerError(message) {
+    if (!message) {
+        dashErrorBanner.style.display = "none";
+        dashErrorBanner.textContent = "";
     } else {
-        projectList.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">No public projects listed yet.</p>`;
-    }
-
-    // 2. Research Papers
-    const paperList = document.getElementById("paperList");
-    const { data: papers } = await supabase.from('research_papers').select('*').order('created_at', { ascending: false });
-    
-    if (papers && papers.length > 0) {
-        document.getElementById("countPapers").textContent = String(papers.length).padStart(2, '0');
-        paperList.innerHTML = "";
-        papers.forEach(paper => {
-            paperList.innerHTML += `
-                <div class="item-box" style="border-left: 3px solid var(--accent-gold);">
-                    <h5>📄 ${paper.title}</h5>
-                    <a href="${paper.file_url}" target="_blank" style="color:var(--accent-gold); font-size:12px; text-decoration:underline;">📥 Download / View PDF</a>
-                </div>`;
-        });
-    } else {
-        paperList.innerHTML = `<p style="color:var(--text-muted); font-size:13px;">No research papers uploaded yet.</p>`;
+        dashErrorBanner.style.display = "block";
+        dashErrorBanner.textContent = message;
     }
 }
 
-// ROUTE USER
-function renderDashboardForUser(user) {
-    currentUser = user;
-    const role = user?.user_metadata?.role || "guest";
-    const name = user?.user_metadata?.full_name || user.email;
+function logTerminal(lines) {
+    terminalConsole.textContent = lines.map(line => `> ${line}`).join("\n");
+}
 
-    if (role === "admin") {
+function sanitizeFileName(name) {
+    return String(name || "paper.pdf").replace(/[^a-zA-Z0-9._-]/g, "_");
+}
+
+function formatDate(iso) {
+    if (!iso) return "";
+    const d = new Date(iso);
+    return Number.isNaN(d.getTime()) ? "" : d.toLocaleString();
+}
+
+function createEmptyNote(text, isError) {
+    const p = document.createElement("p");
+    p.style.fontSize = "13px";
+    p.style.margin = "0";
+    p.style.color = isError ? "#fca5a5" : "var(--text-muted)";
+    p.textContent = text;
+    return p;
+}
+
+// CHECK ROLE FROM public.profiles (NOT client-writable user_metadata!)
+async function fetchUserProfile(user) {
+    try {
+        const { data, error } = await supabase
+            .from("profiles")
+            .select("role, full_name")
+            .eq("id", user.id)
+            .maybeSingle();
+
+        if (error) {
+            return { role: "guest", fullName: user.user_metadata?.full_name || user.email, warning: error.message };
+        }
+        return {
+            role: data?.role === "admin" ? "admin" : "guest",
+            fullName: data?.full_name || user.user_metadata?.full_name || user.email,
+            warning: null
+        };
+    } catch (err) {
+        return {
+            role: "guest",
+            fullName: user.user_metadata?.full_name || user.email,
+            warning: window.formatBackendError(err)
+        };
+    }
+}
+
+async function fetchGithubRepoCount() {
+    try {
+        const res = await fetch(`https://api.github.com/users/${encodeURIComponent(githubUsername)}`);
+        if (!res.ok) return;
+        const json = await res.json();
+        if (typeof json.public_repos === "number") {
+            document.getElementById("countRepos").textContent = String(json.public_repos).padStart(2, "0");
+        }
+    } catch {
+        // Leave "--" when offline/rate-limited.
+    }
+}
+
+// FETCH PROJECTS, PAPERS, AND OPTIONAL ADMIN COUNTS
+async function loadData() {
+    setBannerError("");
+    const projectList = document.getElementById("projectList");
+    const paperList = document.getElementById("paperList");
+    const countProjects = document.getElementById("countProjects");
+    const countPapers = document.getElementById("countPapers");
+
+    projectList.replaceChildren(createEmptyNote("Loading projects..."));
+    paperList.replaceChildren(createEmptyNote("Loading research publications..."));
+
+    const errors = [];
+
+    // 1. Projects
+    try {
+        const { data: projects, error } = await supabase
+            .from("projects")
+            .select("id, title, description, tags, link, created_at")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            errors.push("Projects: " + window.formatBackendError(error));
+            countProjects.textContent = "--";
+            projectList.replaceChildren(createEmptyNote("Unable to load projects right now.", true));
+        } else if (projects && projects.length > 0) {
+            countProjects.textContent = String(projects.length).padStart(2, "0");
+            const nodes = projects.map(p => {
+                const box = document.createElement("div");
+                box.className = "item-box";
+
+                const head = document.createElement("div");
+                head.className = "item-box-head";
+                const titleEl = document.createElement("h5");
+                titleEl.textContent = p.title || "Untitled Project";
+                head.appendChild(titleEl);
+
+                if (isAdmin && p.id) {
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "danger-btn";
+                    delBtn.textContent = "Delete";
+                    delBtn.addEventListener("click", () => deleteProject(p.id, p.title));
+                    head.appendChild(delBtn);
+                }
+
+                box.appendChild(head);
+
+                if (p.description) {
+                    const descEl = document.createElement("p");
+                    descEl.textContent = p.description;
+                    box.appendChild(descEl);
+                }
+
+                if (Array.isArray(p.tags) && p.tags.length > 0) {
+                    const tagRow = document.createElement("div");
+                    tagRow.className = "tags-row";
+                    p.tags.map(t => String(t).trim()).filter(Boolean).forEach(t => {
+                        const span = document.createElement("span");
+                        span.className = "tag";
+                        span.textContent = t;
+                        tagRow.appendChild(span);
+                    });
+                    box.appendChild(tagRow);
+                }
+
+                if (window.isSafeHttpUrl(p.link)) {
+                    const linkEl = document.createElement("a");
+                    linkEl.href = p.link.trim();
+                    linkEl.target = "_blank";
+                    linkEl.rel = "noopener noreferrer";
+                    linkEl.textContent = "🔗 View Project";
+                    linkEl.style.cssText = "color:var(--accent-cyan); font-size:12px; margin-top:8px; display:inline-block; text-decoration:none;";
+                    box.appendChild(linkEl);
+                }
+
+                return box;
+            });
+            projectList.replaceChildren(...nodes);
+        } else {
+            countProjects.textContent = "00";
+            projectList.replaceChildren(createEmptyNote("No public projects listed yet."));
+        }
+    } catch (err) {
+        errors.push(window.formatBackendError(err));
+        countProjects.textContent = "--";
+        projectList.replaceChildren(createEmptyNote("Unable to reach backend for projects.", true));
+    }
+
+    // 2. Research Papers
+    try {
+        const { data: papers, error } = await supabase
+            .from("research_papers")
+            .select("id, title, file_url, storage_path, created_at")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            errors.push("Papers: " + window.formatBackendError(error));
+            countPapers.textContent = "--";
+            paperList.replaceChildren(createEmptyNote("Unable to load research papers right now.", true));
+        } else if (papers && papers.length > 0) {
+            countPapers.textContent = String(papers.length).padStart(2, "0");
+            const nodes = papers.map(paper => {
+                const box = document.createElement("div");
+                box.className = "item-box";
+                box.style.borderLeft = "3px solid var(--accent-gold)";
+
+                const head = document.createElement("div");
+                head.className = "item-box-head";
+                const titleEl = document.createElement("h5");
+                titleEl.textContent = "📄 " + (paper.title || "Untitled Paper");
+                head.appendChild(titleEl);
+
+                if (isAdmin && paper.id) {
+                    const delBtn = document.createElement("button");
+                    delBtn.type = "button";
+                    delBtn.className = "danger-btn";
+                    delBtn.textContent = "Delete";
+                    delBtn.addEventListener("click", () => deletePaper(paper));
+                    head.appendChild(delBtn);
+                }
+
+                box.appendChild(head);
+
+                if (window.isSafeHttpUrl(paper.file_url)) {
+                    const linkEl = document.createElement("a");
+                    linkEl.href = paper.file_url.trim();
+                    linkEl.target = "_blank";
+                    linkEl.rel = "noopener noreferrer";
+                    linkEl.textContent = "📥 Download / View PDF";
+                    linkEl.style.cssText = "color:var(--accent-gold); font-size:12px; text-decoration:underline;";
+                    box.appendChild(linkEl);
+                }
+
+                return box;
+            });
+            paperList.replaceChildren(...nodes);
+        } else {
+            countPapers.textContent = "00";
+            paperList.replaceChildren(createEmptyNote("No research papers uploaded yet."));
+        }
+    } catch (err) {
+        errors.push(window.formatBackendError(err));
+        countPapers.textContent = "--";
+        paperList.replaceChildren(createEmptyNote("Unable to reach backend for papers.", true));
+    }
+
+    // 3. Admin inbox count
+    if (isAdmin) {
+        document.getElementById("fourthMetricLabel").textContent = "Inbox Items";
+        try {
+            const [peerRes, fbRes] = await Promise.all([
+                supabase.from("peer_messages").select("id", { count: "exact", head: true }),
+                supabase.from("feedback").select("id", { count: "exact", head: true })
+            ]);
+            const total = (peerRes.count || 0) + (fbRes.count || 0);
+            document.getElementById("fourthMetricValue").textContent = (peerRes.error && fbRes.error)
+                ? "--"
+                : String(total).padStart(2, "0");
+        } catch {
+            document.getElementById("fourthMetricValue").textContent = "--";
+        }
+    } else {
+        document.getElementById("fourthMetricLabel").textContent = "Access Level";
+        document.getElementById("fourthMetricValue").textContent = "PEER";
+    }
+
+    if (errors.length > 0) {
+        setBannerError(errors[0]);
+    }
+}
+
+async function deleteProject(id, title) {
+    if (!window.confirm(`Delete project "${title}"?`)) return;
+    const { error } = await supabase.from("projects").delete().eq("id", id);
+    if (error) {
+        setBannerError("Delete failed: " + window.formatBackendError(error));
+    } else {
+        loadData();
+    }
+}
+
+async function deletePaper(paper) {
+    if (!window.confirm(`Delete research paper "${paper.title}"?`)) return;
+    const { error } = await supabase.from("research_papers").delete().eq("id", paper.id);
+    if (error) {
+        setBannerError("Delete failed: " + window.formatBackendError(error));
+        return;
+    }
+    if (paper.storage_path) {
+        await supabase.storage.from("research_papers").remove([paper.storage_path]);
+    }
+    loadData();
+}
+
+// RENDER DASHBOARD
+async function renderDashboardForUser(user) {
+    currentUser = user;
+    authCard.style.display = "none";
+    dashboard.style.display = "flex";
+    userBadge.textContent = "Loading profile...";
+    userBadge.className = "user-badge";
+    adminControls.style.display = "none";
+
+    const profile = await fetchUserProfile(user);
+    isAdmin = profile.role === "admin";
+
+    if (isAdmin) {
         userBadge.textContent = `👑 ADMIN: ${user.email}`;
         userBadge.className = "user-badge badge-admin";
         adminControls.style.display = "block";
-        terminalConsole.innerHTML = `> sys.auth("ROOT_ADMIN")<br>> user: Prem Acharya<br>> privilages: UNRESTRICTED<br>> admin panel online.`;
+        logTerminal([
+            'sys.auth("ADMIN")',
+            `user: ${profile.fullName}`,
+            "role: verified via profiles table",
+            "admin panel online."
+        ]);
     } else {
         userBadge.textContent = `PEER: ${user.email}`;
         userBadge.className = "user-badge badge-guest";
         adminControls.style.display = "none";
-        terminalConsole.innerHTML = `> sys.auth("PEER_USER")<br>> welcome: ${name}<br>> access: READ_ONLY_RESEARCH<br>> session ready.`;
+        const lines = [
+            'sys.auth("PEER_USER")',
+            `welcome: ${profile.fullName}`,
+            "access: READ_ONLY_RESEARCH",
+            "session ready."
+        ];
+        if (profile.warning) {
+            lines.push(`note: profile check unavailable (${profile.warning})`);
+        }
+        logTerminal(lines);
     }
 
-    authCard.style.display = "none";
-    dashboard.style.display = "flex";
-    loadData();
+    fetchGithubRepoCount();
+    await loadData();
 }
 
 // LOGIN ACTION
 loginForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    loginMsg.style.color = "#f59e0b"; loginMsg.textContent = "Authenticating...";
-    const { data, error } = await supabase.auth.signInWithPassword({
-        email: document.getElementById("loginEmail").value.trim(),
-        password: document.getElementById("loginPassword").value
-    });
-    if (error) {
-        loginMsg.style.color = "#ef4444"; loginMsg.textContent = "❌ " + error.message;
-    } else {
-        loginMsg.style.color = "#10b981"; loginMsg.textContent = "✅ Success!";
-        setTimeout(() => { renderDashboardForUser(data.user); }, 800);
+    const btn = document.getElementById("loginSubmitBtn");
+    setMsg(loginMsg, "Authenticating...", "#f59e0b");
+    btn.disabled = true;
+
+    try {
+        const { data, error } = await supabase.auth.signInWithPassword({
+            email: document.getElementById("loginEmail").value.trim(),
+            password: document.getElementById("loginPassword").value
+        });
+        if (error) {
+            setMsg(loginMsg, "❌ " + window.formatBackendError(error), "var(--accent-red)");
+        } else if (data?.user) {
+            setMsg(loginMsg, "✅ Authenticated!", "var(--accent-green)");
+            loginForm.reset();
+            await renderDashboardForUser(data.user);
+        }
+    } catch (err) {
+        setMsg(loginMsg, "❌ " + window.formatBackendError(err), "var(--accent-red)");
+    } finally {
+        btn.disabled = false;
     }
 });
 
 // REGISTER ACTION
 registerForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    regMsg.style.color = "#f59e0b"; regMsg.textContent = "Registering...";
-    const { data, error } = await supabase.auth.signUp({
-        email: document.getElementById("regEmail").value.trim(),
-        password: document.getElementById("regPassword").value,
-        options: { data: { full_name: document.getElementById("regName").value.trim(), role: "guest" } }
-    });
-    if (error) {
-        regMsg.style.color = "#ef4444"; regMsg.textContent = "❌ " + error.message;
-    } else {
-        regMsg.style.color = "#10b981"; regMsg.textContent = "✅ Account created! Log in now.";
-        registerForm.reset();
-        setTimeout(() => { registerForm.style.display = "none"; loginForm.style.display = "block"; }, 1500);
+    const btn = document.getElementById("regSubmitBtn");
+    setMsg(regMsg, "Registering...", "#f59e0b");
+    btn.disabled = true;
+
+    try {
+        const emailRedirectTo = window.location.href.split("#")[0].split("?")[0];
+        const { data, error } = await supabase.auth.signUp({
+            email: document.getElementById("regEmail").value.trim(),
+            password: document.getElementById("regPassword").value,
+            options: {
+                emailRedirectTo,
+                data: { full_name: document.getElementById("regName").value.trim() }
+            }
+        });
+
+        if (error) {
+            setMsg(regMsg, "❌ " + window.formatBackendError(error), "var(--accent-red)");
+        } else if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+            setMsg(regMsg, "An account with this email already exists. Please log in.", "var(--accent-red)");
+        } else if (data?.session && data?.user) {
+            setMsg(regMsg, "✅ Account created! Loading workspace...", "var(--accent-green)");
+            registerForm.reset();
+            await renderDashboardForUser(data.user);
+        } else {
+            setMsg(regMsg, "✅ Account created! Check your email to verify before logging in.", "var(--accent-green)");
+            registerForm.reset();
+        }
+    } catch (err) {
+        setMsg(regMsg, "❌ " + window.formatBackendError(err), "var(--accent-red)");
+    } finally {
+        btn.disabled = false;
     }
 });
 
 // RESET PASSWORD EMAIL ACTION
 resetForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    resetMsg.style.color = "#f59e0b"; resetMsg.textContent = "Sending link...";
+    const btn = document.getElementById("resetSubmitBtn");
+    setMsg(resetMsg, "Sending link...", "#f59e0b");
+    btn.disabled = true;
 
-    const email = document.getElementById("resetEmail").value.trim();
-    const redirectTo = window.location.href.split('?')[0];
+    try {
+        const email = document.getElementById("resetEmail").value.trim();
+        const redirectTo = window.location.href.split("#")[0].split("?")[0];
+        const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo });
-
-    if (error) {
-        resetMsg.style.color = "#ef4444"; resetMsg.textContent = "❌ " + error.message;
-    } else {
-        resetMsg.style.color = "#10b981"; resetMsg.textContent = "✅ Recovery email sent! Check inbox.";
-    }
-});
-
-// DETECT RECOVERY EVENT FROM EMAIL LINK
-supabase.auth.onAuthStateChange(async (event) => {
-    if (event === "PASSWORD_RECOVERY") {
-        loginForm.style.display = "none";
-        registerForm.style.display = "none";
-        resetForm.style.display = "none";
-        updatePasswordForm.style.display = "block";
+        if (error) {
+            setMsg(resetMsg, "❌ " + window.formatBackendError(error), "var(--accent-red)");
+        } else {
+            setMsg(resetMsg, "✅ Recovery email sent! Check your inbox.", "var(--accent-green)");
+            resetForm.reset();
+        }
+    } catch (err) {
+        setMsg(resetMsg, "❌ " + window.formatBackendError(err), "var(--accent-red)");
+    } finally {
+        btn.disabled = false;
     }
 });
 
 // UPDATE PASSWORD ACTION
 updatePasswordForm.addEventListener("submit", async (e) => {
     e.preventDefault();
-    updateMsg.style.color = "#f59e0b"; updateMsg.textContent = "Updating password...";
+    const btn = document.getElementById("updateSubmitBtn");
+    setMsg(updateMsg, "Updating password...", "#f59e0b");
+    btn.disabled = true;
 
-    const newPassword = document.getElementById("newPassword").value;
-    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    try {
+        const newPassword = document.getElementById("newPassword").value;
+        const { data, error } = await supabase.auth.updateUser({ password: newPassword });
 
-    if (error) {
-        updateMsg.style.color = "#ef4444"; updateMsg.textContent = "❌ " + error.message;
-    } else {
-        updateMsg.style.color = "#10b981"; updateMsg.textContent = "✅ Password updated! Logging in...";
-        setTimeout(() => {
-            updatePasswordForm.style.display = "none";
-            loginForm.style.display = "block";
-        }, 1800);
+        if (error) {
+            setMsg(updateMsg, "❌ " + window.formatBackendError(error), "var(--accent-red)");
+        } else {
+            isRecoveryFlow = false;
+            setMsg(updateMsg, "✅ Password updated!", "var(--accent-green)");
+            updatePasswordForm.reset();
+            if (window.location.hash) {
+                window.history.replaceState(null, "", window.location.pathname + window.location.search);
+            }
+            setTimeout(async () => {
+                if (data?.user) {
+                    await renderDashboardForUser(data.user);
+                } else {
+                    showAuthForm(loginForm);
+                }
+            }, 900);
+        }
+    } catch (err) {
+        setMsg(updateMsg, "❌ " + window.formatBackendError(err), "var(--accent-red)");
+    } finally {
+        btn.disabled = false;
+    }
+});
+
+// AUTH STATE LISTENER (handles password recovery link and sign-out)
+supabase.auth.onAuthStateChange(async (event, session) => {
+    if (event === "PASSWORD_RECOVERY") {
+        isRecoveryFlow = true;
+        setMsg(updateMsg, "");
+        showAuthForm(updatePasswordForm);
+    } else if (event === "SIGNED_OUT") {
+        currentUser = null;
+        isAdmin = false;
+        if (!isRecoveryFlow) {
+            showAuthForm(loginForm);
+        }
     }
 });
 
 // PEER SEND MESSAGE
-document.getElementById("btnSendMessage").addEventListener("click", async () => {
+document.getElementById("peerMessageForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
     const feedback = document.getElementById("peerFormFeedback");
-    const msg = document.getElementById("peerMsgInput").value.trim();
-    if (!msg) return alert("Please type a message first.");
+    const btn = document.getElementById("btnSendMessage");
+    const input = document.getElementById("peerMsgInput");
+    const msg = input.value.trim();
+    if (!msg || !currentUser) return;
 
-    feedback.style.color = "#f59e0b"; feedback.textContent = "Sending...";
+    setMsg(feedback, "Sending...", "#f59e0b");
+    btn.disabled = true;
 
-    const { error } = await supabase.from("peer_messages").insert([
-        { sender_email: currentUser.email, message: msg }
-    ]);
+    try {
+        const { error } = await supabase.from("peer_messages").insert([{
+            user_id: currentUser.id,
+            sender_email: currentUser.email,
+            message: msg
+        }]);
 
-    if (error) {
-        feedback.style.color = "#ef4444"; feedback.textContent = "❌ Failed: " + error.message;
-    } else {
-        feedback.style.color = "#10b981"; feedback.textContent = "✅ Message sent to Prem!";
-        document.getElementById("peerMsgInput").value = "";
+        if (error) {
+            setMsg(feedback, "❌ Failed: " + window.formatBackendError(error), "var(--accent-red)");
+        } else {
+            setMsg(feedback, "✅ Message sent to Prem!", "var(--accent-green)");
+            input.value = "";
+            if (isAdmin) loadData();
+        }
+    } catch (err) {
+        setMsg(feedback, "❌ " + window.formatBackendError(err), "var(--accent-red)");
+    } finally {
+        btn.disabled = false;
     }
 });
 
-// ADMIN: ADD PROJECT
-document.getElementById("btnNewProject").addEventListener("click", async () => {
-    const title = prompt("Project Title:"); if (!title) return;
-    const description = prompt("Description:");
-    const tagsInput = prompt("Tags (comma separated):");
-    const link = prompt("URL / GitHub Link (optional):");
-    const tags = tagsInput ? tagsInput.split(",") : [];
-
-    const { error } = await supabase.from("projects").insert([{ title, description, tags, link }]);
-    if (error) alert("Error: " + error.message);
-    else { alert("🚀 Project Published!"); loadData(); }
+// ADMIN: ADD PROJECT MODAL
+document.getElementById("btnNewProject").addEventListener("click", () => {
+    document.getElementById("newProjectForm").reset();
+    setMsg(document.getElementById("projModalMsg"), "");
+    openModal(projectModal);
 });
 
-// ADMIN: UPLOAD RESEARCH PDF
-document.getElementById("btnUploadPaper").addEventListener("click", () => fileInput.click());
+document.getElementById("newProjectForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById("projModalMsg");
+    const btn = document.getElementById("projSubmitBtn");
+    const title = document.getElementById("projTitle").value.trim();
+    const description = document.getElementById("projDesc").value.trim();
+    const tagsRaw = document.getElementById("projTags").value;
+    const linkRaw = document.getElementById("projLink").value.trim();
 
-fileInput.addEventListener("change", async (e) => {
-    const file = e.target.files[0];
-    if (!file) return;
+    if (linkRaw && !window.isSafeHttpUrl(linkRaw)) {
+        setMsg(msgEl, "❌ Please enter a valid http:// or https:// URL.", "var(--accent-red)");
+        return;
+    }
 
-    const paperTitle = prompt("Enter Research Paper Title:", file.name.replace(".pdf", ""));
-    if (!paperTitle) return;
+    const tags = tagsRaw
+        ? tagsRaw.split(",").map(t => t.trim()).filter(Boolean)
+        : [];
 
-    const filePath = `papers/${Date.now()}_${file.name}`;
-    
-    const { error: uploadError } = await supabase.storage
-        .from("research_papers")
-        .upload(filePath, file);
+    setMsg(msgEl, "Publishing...", "#f59e0b");
+    btn.disabled = true;
 
-    if (uploadError) return alert("PDF Upload Failed: " + uploadError.message);
-
-    const { data: publicUrlData } = supabase.storage
-        .from("research_papers")
-        .getPublicUrl(filePath);
-
-    const { error: dbError } = await supabase.from("research_papers").insert([
-        { title: paperTitle, file_url: publicUrlData.publicUrl }
-    ]);
-
-    if (dbError) alert("Database save failed: " + dbError.message);
-    else { alert("📄 Research Paper Uploaded Successfully!"); loadData(); }
+    try {
+        const { error } = await supabase.from("projects").insert([{
+            title,
+            description,
+            tags,
+            link: linkRaw || null
+        }]);
+        if (error) {
+            setMsg(msgEl, "❌ " + window.formatBackendError(error), "var(--accent-red)");
+        } else {
+            closeModal(projectModal);
+            await loadData();
+        }
+    } catch (err) {
+        setMsg(msgEl, "❌ " + window.formatBackendError(err), "var(--accent-red)");
+    } finally {
+        btn.disabled = false;
+    }
 });
 
-// ADMIN: VIEW PEER MESSAGES
-document.getElementById("btnManageFeedback").addEventListener("click", async () => {
-    const { data: messages, error } = await supabase.from("peer_messages").select("*").order("created_at", { ascending: false });
-    if (error) alert("Error: " + error.message);
-    else if (!messages || messages.length === 0) alert("No peer messages received yet.");
-    else alert("📩 PEER MESSAGES:\n\n" + messages.map(m => `[${m.sender_email}]: ${m.message}`).join("\n\n"));
+// ADMIN: UPLOAD RESEARCH PDF MODAL
+document.getElementById("btnUploadPaper").addEventListener("click", () => {
+    document.getElementById("newPaperForm").reset();
+    setMsg(document.getElementById("paperModalMsg"), "");
+    openModal(paperModal);
 });
 
-// LOGOUT & HOME NAVIGATION
+document.getElementById("paperFileInput").addEventListener("change", (e) => {
+    const file = e.target.files?.[0];
+    const titleInput = document.getElementById("paperTitleInput");
+    if (file && !titleInput.value.trim()) {
+        titleInput.value = file.name.replace(/\.pdf$/i, "");
+    }
+});
+
+document.getElementById("newPaperForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const msgEl = document.getElementById("paperModalMsg");
+    const btn = document.getElementById("paperSubmitBtn");
+    const paperTitle = document.getElementById("paperTitleInput").value.trim();
+    const file = document.getElementById("paperFileInput").files?.[0];
+
+    if (!file) {
+        setMsg(msgEl, "❌ Please choose a PDF file.", "var(--accent-red)");
+        return;
+    }
+    const isPdf = file.type === "application/pdf" || /\.pdf$/i.test(file.name);
+    if (!isPdf) {
+        setMsg(msgEl, "❌ Only PDF files are allowed.", "var(--accent-red)");
+        return;
+    }
+    if (file.size > MAX_PDF_BYTES) {
+        setMsg(msgEl, "❌ File exceeds the 25 MB limit.", "var(--accent-red)");
+        return;
+    }
+
+    setMsg(msgEl, "Uploading PDF...", "#f59e0b");
+    btn.disabled = true;
+
+    const storagePath = `papers/${Date.now()}_${sanitizeFileName(file.name)}`;
+
+    try {
+        const { error: uploadError } = await supabase.storage
+            .from("research_papers")
+            .upload(storagePath, file, { contentType: "application/pdf" });
+
+        if (uploadError) {
+            setMsg(msgEl, "❌ Upload failed: " + window.formatBackendError(uploadError), "var(--accent-red)");
+            return;
+        }
+
+        const { data: publicUrlData } = supabase.storage
+            .from("research_papers")
+            .getPublicUrl(storagePath);
+
+        const { error: dbError } = await supabase.from("research_papers").insert([{
+            title: paperTitle,
+            file_url: publicUrlData.publicUrl,
+            storage_path: storagePath
+        }]);
+
+        if (dbError) {
+            await supabase.storage.from("research_papers").remove([storagePath]);
+            setMsg(msgEl, "❌ Database save failed: " + window.formatBackendError(dbError), "var(--accent-red)");
+        } else {
+            closeModal(paperModal);
+            await loadData();
+        }
+    } catch (err) {
+        setMsg(msgEl, "❌ " + window.formatBackendError(err), "var(--accent-red)");
+    } finally {
+        btn.disabled = false;
+    }
+});
+
+// ADMIN: INBOX MODAL (PEER MESSAGES + WEBSITE FEEDBACK)
+const tabPeerMsgs = document.getElementById("tabPeerMsgs");
+const tabSiteFeedback = document.getElementById("tabSiteFeedback");
+const inboxList = document.getElementById("inboxList");
+
+async function loadInbox(table) {
+    tabPeerMsgs.classList.toggle("active", table === "peer_messages");
+    tabSiteFeedback.classList.toggle("active", table === "feedback");
+    inboxList.replaceChildren(createEmptyNote("Loading..."));
+
+    try {
+        const { data, error } = await supabase
+            .from(table)
+            .select("*")
+            .order("created_at", { ascending: false });
+
+        if (error) {
+            inboxList.replaceChildren(createEmptyNote("Error: " + window.formatBackendError(error), true));
+            return;
+        }
+        if (!data || data.length === 0) {
+            inboxList.replaceChildren(createEmptyNote(
+                table === "peer_messages" ? "No peer messages received yet." : "No website feedback received yet."
+            ));
+            return;
+        }
+
+        const nodes = data.map(row => {
+            const box = document.createElement("div");
+            box.className = "item-box";
+
+            const head = document.createElement("div");
+            head.className = "item-box-head";
+
+            const meta = document.createElement("div");
+            meta.className = "msg-meta";
+            const sender = table === "peer_messages"
+                ? row.sender_email
+                : `${row.name || "Visitor"} <${row.email || ""}>`;
+            const when = formatDate(row.created_at);
+            meta.textContent = when ? `${sender} • ${when}` : sender;
+            head.appendChild(meta);
+
+            if (row.id) {
+                const delBtn = document.createElement("button");
+                delBtn.type = "button";
+                delBtn.className = "danger-btn";
+                delBtn.textContent = "Delete";
+                delBtn.addEventListener("click", async () => {
+                    if (!window.confirm("Delete this message?")) return;
+                    const { error: delErr } = await supabase.from(table).delete().eq("id", row.id);
+                    if (delErr) {
+                        window.alert("Delete failed: " + window.formatBackendError(delErr));
+                    } else {
+                        await loadInbox(table);
+                        await loadData();
+                    }
+                });
+                head.appendChild(delBtn);
+            }
+
+            const body = document.createElement("p");
+            body.style.margin = "0";
+            body.style.whiteSpace = "pre-wrap";
+            body.textContent = row.message || "";
+
+            box.appendChild(head);
+            box.appendChild(body);
+            return box;
+        });
+
+        inboxList.replaceChildren(...nodes);
+    } catch (err) {
+        inboxList.replaceChildren(createEmptyNote(window.formatBackendError(err), true));
+    }
+}
+
+document.getElementById("btnManageFeedback").addEventListener("click", () => {
+    openModal(inboxModal);
+    loadInbox("peer_messages");
+});
+tabPeerMsgs.addEventListener("click", () => loadInbox("peer_messages"));
+tabSiteFeedback.addEventListener("click", () => loadInbox("feedback"));
+
+// REFRESH & LOGOUT
+document.getElementById("refreshBtn").addEventListener("click", () => loadData());
 document.getElementById("logoutBtn").addEventListener("click", async () => {
     await supabase.auth.signOut();
-    dashboard.style.display = "none"; authCard.style.display = "block";
+    currentUser = null;
+    isAdmin = false;
+    setMsg(loginMsg, "");
+    showAuthForm(loginForm);
 });
-document.getElementById("homeBtn").addEventListener("click", () => { window.location.href = "index.html"; });
+
+// RESTORE EXISTING SESSION ON LOAD (unless user landed via recovery hash)
+(async function initSession() {
+    const hash = window.location.hash || "";
+    if (hash.includes("type=recovery")) {
+        isRecoveryFlow = true;
+        showAuthForm(updatePasswordForm);
+        return;
+    }
+
+    try {
+        const { data: { session }, error } = await supabase.auth.getSession();
+        if (!error && session?.user && !isRecoveryFlow) {
+            await renderDashboardForUser(session.user);
+        }
+    } catch {
+        // Stay on login screen gracefully when offline/paused.
+    }
+})();
 </script>
 
 <script>
-particlesJS("particles-js", {
-  "particles": {
-    "number": { "value": 80 }, "color": { "value": "#6366f1" },
-    "shape": { "type": "circle" }, "opacity": { "value": 0.5 },
-    "size": { "value": 3 },
-    "line_linked": { "enable": true, "distance": 150, "color": "#6366f1", "opacity": 0.2, "width": 1 },
-    "move": { "enable": true, "speed": 1.5 }
-  }
-});
+if (typeof particlesJS === "function") {
+    particlesJS("particles-js", {
+        "particles": {
+            "number": { "value": 80 },
+            "color": { "value": "#6366f1" },
+            "shape": { "type": "circle" },
+            "opacity": { "value": 0.5 },
+            "size": { "value": 3 },
+            "line_linked": { "enable": true, "distance": 150, "color": "#6366f1", "opacity": 0.2, "width": 1 },
+            "move": { "enable": true, "speed": 1.5 }
+        }
+    });
+}
 </script>
 </body>
 </html>

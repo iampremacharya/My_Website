@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Home</title>
-<link rel="icon" type="image/jpeg" href="me.jpg">
+<title>Explore — Prem Acharya</title>
+<link rel="icon" type="image/jpeg" href="../me.jpg">
 <link rel="stylesheet" href="explore.css">
 </head>
 
@@ -13,12 +13,13 @@
 <nav class="navbar">
   <div class="logo">MERP<span>.</span></div>
 
-  <div class="menu-toggle" id="menuToggle">
+  <button type="button" class="menu-toggle" id="menuToggle" aria-label="Toggle navigation menu" aria-expanded="false" style="background:none;border:none;">
     ☰
-  </div>
+  </button>
 
   <ul class="nav-links" id="navLinks">
-    <li><a href="D:\My_Website\index.html">Home</a></li>
+    <li><a href="../index.html">Main Site</a></li>
+    <li><a href="explore.html">Explore</a></li>
     <li><a href="future.html">Future</a></li>
     <li><a href="music.html">Music</a></li>
     <li><a href="ai.html">AI</a></li>
@@ -39,10 +40,26 @@
     <a id="exploreBtn" href="future.html">EXPLORE</a>
   </div>
 
-  <div class="nav left">&#10094;</div>
-  <div class="nav right">&#10095;</div>
-  <div class="scroll">SCROLL ↓</div>
+  <button type="button" class="nav left" aria-label="Previous slide" style="background:none;border:none;">&#10094;</button>
+  <button type="button" class="nav right" aria-label="Next slide" style="background:none;border:none;">&#10095;</button>
+  <a class="scroll" href="#topics">SCROLL ↓</a>
 </header>
+<main id="topics">
+  <div class="topic-grid">
+    <a class="topic-card" href="future.html">
+      <h2>Future</h2>
+      <p>Explore future technology, innovation, and the world ahead.</p>
+    </a>
+    <a class="topic-card" href="music.html">
+      <h2>Music</h2>
+      <p>Discover sound design, composition, rhythm, and creative expression.</p>
+    </a>
+    <a class="topic-card" href="ai.html">
+      <h2>AI &amp; Automation</h2>
+      <p>See how artificial intelligence and machine learning are shaping society.</p>
+    </a>
+  </div>
+</main>
 <footer>© 2026 Prem Acharya</footer>
 <script>
 const slides=document.querySelectorAll('.slide');
@@ -53,15 +70,17 @@ const exploreBtn=document.getElementById('exploreBtn');
 let current=0;
 
 const slideData=[
- {page:'future.html',title:'Welcome to the <span>Future</span>',text:'Explore smooth sliders, modern design, and bold ideas'},
- {page:'music.html',title:'Feel the <span>Music</span>',text:'Sound, rhythm, and creativity combined'},
- {page:'ai.html',title:'Driven by <span>AI</span>',text:'Artificial intelligence shaping tomorrow'}
+ {page:'future.html',prefix:'Welcome to the ',accent:'Future',text:'Explore smooth sliders, modern design, and bold ideas'},
+ {page:'music.html',prefix:'Feel the ',accent:'Music',text:'Sound, rhythm, and creativity combined'},
+ {page:'ai.html',prefix:'Driven by ',accent:'AI',text:'Artificial intelligence shaping tomorrow'}
 ];
 
 function showSlide(i){
  slides.forEach(s=>s.classList.remove('active'));
  slides[i].classList.add('active');
- heroTitle.innerHTML=slideData[i].title;
+ const span=document.createElement('span');
+ span.textContent=slideData[i].accent;
+ heroTitle.replaceChildren(document.createTextNode(slideData[i].prefix),span);
  heroText.textContent=slideData[i].text;
  exploreBtn.href=slideData[i].page;
 }
@@ -85,7 +104,8 @@ const navLinks = document.getElementById('navLinks');
 
 if(menuToggle){
   menuToggle.addEventListener('click', () => {
-    navLinks.classList.toggle('active');
+    const active = navLinks.classList.toggle('active');
+    menuToggle.setAttribute('aria-expanded', String(active));
   });
 }
 </script>

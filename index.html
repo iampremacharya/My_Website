@@ -132,6 +132,9 @@ nav {
   gap: 5px;
   cursor: pointer;
   z-index: 1000;
+  background: transparent;
+  border: none;
+  padding: 6px;
 }
 
 .hamburger div {
@@ -218,8 +221,9 @@ nav {
 
 .hero-layout {
   display: grid;
-  grid-template-columns: 1.2fr 0.8fr;
-  gap: 4rem;
+  grid-template-columns: 1fr;
+  max-width: 760px;
+  gap: 2.5rem;
   align-items: end;
 }
 
@@ -252,6 +256,12 @@ nav {
   background: var(--accent-rust);
   border-color: var(--accent-rust);
   transform: translateY(-2px);
+}
+
+.btn-blueprint:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+  transform: none;
 }
 
 /* Sections */
@@ -370,7 +380,7 @@ nav {
 
 .projects-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 2rem;
 }
 
@@ -609,6 +619,10 @@ nav {
   cursor: pointer;
   color: var(--text-primary);
   font-family: var(--font-mono);
+  background: transparent;
+  border: none;
+  line-height: 1;
+  padding: 4px;
 }
 
 /* Footer */
@@ -674,11 +688,11 @@ footer {
     <a href="cyber_login_toggle.html">Login</a>
   </div>
 
-  <div class="hamburger" id="hamburger">
+  <button type="button" class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
     <div></div>
     <div></div>
     <div></div>
-  </div>
+  </button>
 
 </nav>
 
@@ -1028,7 +1042,7 @@ footer {
     </h2>
 
 
-    <div class="projects-grid">
+    <div class="projects-grid" id="projectsGrid">
 
 
       <!-- PROJECT 1 -->
@@ -1085,6 +1099,7 @@ footer {
           <a
             href="https://github.com/iampremacharya"
             target="_blank"
+            rel="noopener noreferrer"
             class="project-link"
           >
             GitHub
@@ -1312,6 +1327,7 @@ footer {
           <a
             href="https://github.com/iampremacharya"
             target="_blank"
+            rel="noopener noreferrer"
             class="project-link"
           >
             GitHub
@@ -1614,8 +1630,10 @@ footer {
       <a
         href="https://www.facebook.com/iamacharyaprem"
         target="_blank"
+        rel="noopener noreferrer"
         class="social-link"
         title="Facebook"
+        aria-label="Facebook"
       >
 
         <svg viewBox="0 0 24 24">
@@ -1630,8 +1648,10 @@ footer {
       <a
         href="https://www.youtube.com/@prem_ach_arya"
         target="_blank"
+        rel="noopener noreferrer"
         class="social-link"
         title="YouTube"
+        aria-label="YouTube"
       >
 
         <svg viewBox="0 0 24 24">
@@ -1646,8 +1666,10 @@ footer {
       <a
         href="https://www.linkedin.com/in/iampremacharya"
         target="_blank"
+        rel="noopener noreferrer"
         class="social-link"
         title="LinkedIn"
+        aria-label="LinkedIn"
       >
 
         <svg viewBox="0 0 24 24">
@@ -1663,6 +1685,7 @@ footer {
         href="mailto:iampremacharya@gmail.com"
         class="social-link"
         title="Email"
+        aria-label="Email"
       >
 
         <svg viewBox="0 0 24 24">
@@ -1677,8 +1700,10 @@ footer {
       <a
         href="https://github.com/iampremacharya"
         target="_blank"
+        rel="noopener noreferrer"
         class="social-link"
         title="GitHub"
+        aria-label="GitHub"
       >
 
         <svg viewBox="0 0 24 24">
@@ -1743,6 +1768,7 @@ footer {
       <button
         type="submit"
         class="btn-blueprint"
+        id="feedbackSubmitBtn"
         style="width: 100%; justify-content: center;"
       >
         Submit Message
@@ -1750,6 +1776,8 @@ footer {
 
       <p
         id="feedbackMessage"
+        role="status"
+        aria-live="polite"
         style="margin-top: 12px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-rust); text-align: center;"
       ></p>
 
@@ -1767,16 +1795,21 @@ footer {
 <div
   id="registerModal"
   class="modal"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="registerModalTitle"
 >
 
   <div class="modal-card">
 
-    <span
+    <button
+      type="button"
       class="close-modal"
       id="closeModal"
+      aria-label="Close registration modal"
     >
       &times;
-    </span>
+    </button>
 
 
     <div class="section-tag">
@@ -1784,6 +1817,7 @@ footer {
     </div>
 
     <h3
+      id="registerModalTitle"
       style="font-family: var(--font-sans); font-size: 1.5rem; font-weight: 700; margin-bottom: 1.25rem;"
     >
       Register
@@ -1797,6 +1831,7 @@ footer {
         name="name"
         class="field-control"
         placeholder="Full Name"
+        autocomplete="name"
         required
       >
 
@@ -1805,6 +1840,7 @@ footer {
         name="email"
         class="field-control"
         placeholder="Email Address"
+        autocomplete="email"
         required
       >
 
@@ -1812,13 +1848,16 @@ footer {
         type="password"
         name="password"
         class="field-control"
-        placeholder="Password"
+        placeholder="Password (min. 6 characters)"
+        autocomplete="new-password"
+        minlength="6"
         required
       >
 
       <button
         type="submit"
         class="btn-blueprint"
+        id="registerSubmitBtn"
         style="width: 100%; justify-content: center;"
       >
         Create Account
@@ -1826,8 +1865,14 @@ footer {
 
       <p
         id="registerMessage"
+        role="status"
+        aria-live="polite"
         style="margin-top: 12px; font-family: var(--font-mono); font-size: 0.85rem; color: var(--accent-rust); text-align: center;"
       ></p>
+
+      <p style="margin-top: 16px; text-align: center; font-family: var(--font-mono); font-size: 0.8rem; color: var(--text-muted);">
+        Already registered? <a href="cyber_login_toggle.html" style="color: var(--accent-rust); font-weight: 700; text-decoration: none;">Login →</a>
+      </p>
 
     </form>
 
@@ -1877,62 +1922,54 @@ const sidebar =
   document.getElementById('sidebar');
 
 
+function setMenuOpen(open) {
+  sidebar.classList.toggle('active', open);
+  hamburger.classList.toggle('active', open);
+  hamburger.setAttribute('aria-expanded', String(open));
+}
+
 hamburger.addEventListener('click', () => {
-
-  sidebar.classList.toggle('active');
-  hamburger.classList.toggle('active');
-
+  setMenuOpen(!sidebar.classList.contains('active'));
 });
 
 
 /* Close mobile menu after selecting a link */
 
 document.querySelectorAll('.sidebar a').forEach(link => {
-
-  link.addEventListener('click', () => {
-
-    sidebar.classList.remove('active');
-    hamburger.classList.remove('active');
-
-  });
-
+  link.addEventListener('click', () => setMenuOpen(false));
 });
 
 
 /* Modal Logic */
 
-const modal =
-  document.getElementById('registerModal');
+const modal = document.getElementById('registerModal');
+const openModalBtn = document.getElementById('openModalBtn');
+const closeModal = document.getElementById('closeModal');
 
-const openModalBtn =
-  document.getElementById('openModalBtn');
-
-const closeModal =
-  document.getElementById('closeModal');
-
-
-openModalBtn.addEventListener('click', () => {
-
+function openRegisterModal() {
   modal.style.display = 'flex';
+  const firstInput = modal.querySelector('input');
+  if (firstInput) firstInput.focus();
+}
 
-});
-
-
-closeModal.addEventListener('click', () => {
-
+function closeRegisterModal() {
   modal.style.display = 'none';
+}
 
-});
-
+openModalBtn.addEventListener('click', openRegisterModal);
+closeModal.addEventListener('click', closeRegisterModal);
 
 window.addEventListener('click', (e) => {
-
   if (e.target === modal) {
-
-    modal.style.display = 'none';
-
+    closeRegisterModal();
   }
+});
 
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (modal.style.display === 'flex') closeRegisterModal();
+    if (sidebar.classList.contains('active')) setMenuOpen(false);
+  }
 });
 
 </script>
@@ -1941,43 +1978,64 @@ window.addEventListener('click', (e) => {
 <!-- =========================
      SUPABASE INTEGRATION
 ========================= -->
+<script src="supabase-config.js"></script>
 <script type="module">
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
-// Replace 'YOUR_ACTUAL_ANON_KEY' with the key from Supabase Dashboard -> Settings -> API
-const supabaseUrl = "https://jbbfsyyvwqnmkeqpsxyb.supabase.co";
-const supabaseAnonKey = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImpiYmZzeXl2d3FubWtlcXBzeHliIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk2ODY3MzYsImV4cCI6MjA4NTI2MjczNn0.01zWZRgFBh4B1_Z94n1ytz8FRXEHbnHrt3-uY77r0Bs"; 
-
+const { supabaseUrl, supabaseAnonKey } = window.SITE_CONFIG;
 const supabase = createClient(supabaseUrl, supabaseAnonKey);
+
+const SUCCESS_COLOR = "#15803d";
+const ERROR_COLOR = "var(--accent-rust)";
 
 /* =========================
    REGISTER ACTION
 ========================= */
 const registerForm = document.getElementById('registerForm');
+const registerSubmitBtn = document.getElementById('registerSubmitBtn');
 
 registerForm.addEventListener('submit', async (e) => {
   e.preventDefault();
 
   const registerMessage = document.getElementById('registerMessage');
+  registerMessage.style.color = "var(--text-muted)";
   registerMessage.textContent = "Processing...";
+  registerSubmitBtn.disabled = true;
 
-  const { error } = await supabase.auth.signUp({
-    email: registerForm.email.value.trim(),
-    password: registerForm.password.value,
-    options: {
-      data: {
-        full_name: registerForm.name.value.trim()
+  try {
+    const emailRedirectTo = new URL("cyber_login_toggle.html", window.location.href).href;
+    const { data, error } = await supabase.auth.signUp({
+      email: registerForm.email.value.trim(),
+      password: registerForm.password.value,
+      options: {
+        emailRedirectTo,
+        data: {
+          full_name: registerForm.name.value.trim()
+        }
       }
-    }
-  });
+    });
 
-  if (error) {
-    registerMessage.style.color = "var(--accent-rust)";
-    registerMessage.textContent = "❌ " + error.message;
-  } else {
-    registerMessage.style.color = "green";
-    registerMessage.textContent = "✅ Please check your email to confirm registration!";
-    registerForm.reset();
+    if (error) {
+      registerMessage.style.color = ERROR_COLOR;
+      registerMessage.textContent = "❌ " + window.formatBackendError(error);
+    } else if (data?.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+      registerMessage.style.color = ERROR_COLOR;
+      registerMessage.textContent = "An account with this email already exists. Please use Login.";
+    } else if (data?.session) {
+      registerMessage.style.color = SUCCESS_COLOR;
+      registerMessage.textContent = "✅ Account created! Redirecting to portal...";
+      registerForm.reset();
+      setTimeout(() => { window.location.href = "cyber_login_toggle.html"; }, 900);
+    } else {
+      registerMessage.style.color = SUCCESS_COLOR;
+      registerMessage.textContent = "✅ Please check your email to confirm registration!";
+      registerForm.reset();
+    }
+  } catch (err) {
+    registerMessage.style.color = ERROR_COLOR;
+    registerMessage.textContent = "❌ " + window.formatBackendError(err);
+  } finally {
+    registerSubmitBtn.disabled = false;
   }
 });
 
@@ -1985,30 +2043,121 @@ registerForm.addEventListener('submit', async (e) => {
    FEEDBACK ACTION
 ========================= */
 const feedbackForm = document.getElementById('feedbackForm');
+const feedbackSubmitBtn = document.getElementById('feedbackSubmitBtn');
 
 feedbackForm.addEventListener('submit', async (e) => {
   e.preventDefault();
 
   const feedbackMessage = document.getElementById('feedbackMessage');
+  feedbackMessage.style.color = "var(--text-muted)";
   feedbackMessage.textContent = "Submitting...";
+  feedbackSubmitBtn.disabled = true;
 
-  const { error } = await supabase
-    .from('feedback') // Ensure your table name in Supabase matches this EXACTLY
-    .insert([{
-      name: feedbackForm.name.value.trim(),
-      email: feedbackForm.email.value.trim(),
-      message: feedbackForm.message.value.trim()
-    }]);
+  try {
+    const { error } = await supabase
+      .from('feedback')
+      .insert([{
+        name: feedbackForm.name.value.trim(),
+        email: feedbackForm.email.value.trim(),
+        message: feedbackForm.message.value.trim()
+      }]);
 
-  if (error) {
-    feedbackMessage.style.color = "var(--accent-rust)";
-    feedbackMessage.textContent = "❌ " + error.message;
-  } else {
-    feedbackMessage.style.color = "green";
-    feedbackMessage.textContent = "✅ Message submitted successfully!";
-    feedbackForm.reset();
+    if (error) {
+      feedbackMessage.style.color = ERROR_COLOR;
+      feedbackMessage.textContent = "❌ " + window.formatBackendError(error);
+    } else {
+      feedbackMessage.style.color = SUCCESS_COLOR;
+      feedbackMessage.textContent = "✅ Message submitted successfully!";
+      feedbackForm.reset();
+    }
+  } catch (err) {
+    feedbackMessage.style.color = ERROR_COLOR;
+    feedbackMessage.textContent = "❌ " + window.formatBackendError(err);
+  } finally {
+    feedbackSubmitBtn.disabled = false;
   }
 });
+
+/* =========================
+   SYNC EXTRA SUPABASE PROJECTS (SAFE, NON-BLOCKING)
+========================= */
+async function appendPublishedProjects() {
+  const grid = document.getElementById('projectsGrid');
+  if (!grid) return;
+
+  try {
+    const { data, error } = await supabase
+      .from('projects')
+      .select('title, description, tags, link')
+      .order('created_at', { ascending: false });
+
+    if (error || !Array.isArray(data) || data.length === 0) return;
+
+    const existingTitles = new Set(
+      Array.from(grid.querySelectorAll('.project-title')).map(el => el.textContent.trim().toLowerCase())
+    );
+
+    data.forEach(p => {
+      const title = (p.title || '').trim();
+      if (!title || existingTitles.has(title.toLowerCase())) return;
+      existingTitles.add(title.toLowerCase());
+
+      const card = document.createElement('div');
+      card.className = 'project-card';
+
+      const body = document.createElement('div');
+
+      const meta = document.createElement('div');
+      meta.className = 'project-meta';
+      meta.textContent = '// Published Project';
+
+      const h3 = document.createElement('h3');
+      h3.className = 'project-title';
+      h3.textContent = title;
+
+      const desc = document.createElement('p');
+      desc.className = 'project-desc';
+      desc.textContent = (p.description || '').trim();
+
+      body.appendChild(meta);
+      body.appendChild(h3);
+      body.appendChild(desc);
+
+      if (Array.isArray(p.tags) && p.tags.length > 0) {
+        const tagWrap = document.createElement('div');
+        tagWrap.className = 'project-tags';
+        p.tags.map(t => String(t).trim()).filter(Boolean).forEach(t => {
+          const pill = document.createElement('span');
+          pill.className = 'tag-pill';
+          pill.textContent = t;
+          tagWrap.appendChild(pill);
+        });
+        body.appendChild(tagWrap);
+      }
+
+      card.appendChild(body);
+
+      if (window.isSafeHttpUrl(p.link)) {
+        const actions = document.createElement('div');
+        actions.className = 'project-actions';
+        const link = document.createElement('a');
+        link.href = p.link.trim();
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        link.className = 'project-link';
+        link.textContent = 'View Project →';
+        actions.appendChild(link);
+        card.appendChild(actions);
+      }
+
+      grid.appendChild(card);
+    });
+  } catch {
+    // Keep static portfolio cards intact when backend is offline or paused.
+  }
+}
+
+appendPublishedProjects();
 </script>
 
 

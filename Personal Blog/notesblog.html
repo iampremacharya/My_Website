@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="icon" type="image/jpeg" href="me.jpg">
+<link rel="icon" type="image/jpeg" href="../me.jpg">
 <title>Notes – Prem’s Blog</title>
 <style>
 body{background:#0e0f13;color:#eaeaf0;font-family:Inter,sans-serif;margin:0;padding:0;}
-nav{padding:20px 40px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;}
-nav a{color:#9aa0b3;text-decoration:none;margin-left:20px;}
+nav{padding:20px 40px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
+nav div{display:flex;flex-wrap:wrap;gap:18px;}
+nav a{color:#9aa0b3;text-decoration:none;}
 nav a:hover{color:#7f8cff;}
 .container{padding:40px;max-width:1200px;margin:auto;}
 h1{margin-bottom:24px;}
@@ -27,7 +28,8 @@ h1{margin-bottom:24px;}
 <nav>
 <h1>Prem’s Blog</h1>
 <div>
-<a href="blog.html">Home</a>
+<a href="../index.html">Main Site</a>
+<a href="blog.html">Blog Home</a>
 <a href="poemblog.html">Poems</a>
 <a href="freehandblog.html">Free Hand</a>
 <a href="notesblog.html">Notes</a>
@@ -39,23 +41,25 @@ h1{margin-bottom:24px;}
 <div class="slider">
   <a href="notes/notes1.html" class="card">
     <span>NOTES</span>
-    <h3></h3>
-    <p></p>
+    <h3>Note 1</h3>
+    <p>Draft — content coming soon.</p>
   </a>
 
   <a href="notes/notes2.html" class="card">
     <span>NOTES</span>
-    <h3></h3>
-    <p></p>
+    <h3>Note 2</h3>
+    <p>Draft — content coming soon.</p>
   </a>
 
   <a href="notes/notes3.html" class="card">
     <span>NOTES</span>
-    <h3></h3>
-    <p></p>
+    <h3>Note 3</h3>
+    <p>Draft — content coming soon.</p>
   </a>
 </div>
 </div>
+
+<footer style="text-align:center;padding:40px;color:#9aa0b3;font-size:.85rem;">written thoughtfully by Prem © 2026</footer>
 
 </body>
 </html>

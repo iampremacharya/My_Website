@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Prem’s Blog Portal</title>
-<link rel="icon" type="image/jpeg" href="me.jpg">
+<link rel="icon" type="image/jpeg" href="../me.jpg">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
 
 <style>
@@ -17,9 +17,9 @@
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 body{background:var(--bg);color:var(--text);font-family:'Inter',sans-serif;}
-nav{padding:20px 40px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;}
+nav{padding:20px 40px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
 nav h1{font-size:1.2rem;}
-nav ul{display:flex;gap:24px;list-style:none;}
+nav ul{display:flex;gap:20px;list-style:none;flex-wrap:wrap;}
 nav a{text-decoration:none;color:var(--muted);font-size:0.9rem;}
 nav a:hover{color:var(--accent);}
 .container{display:grid;grid-template-columns:3fr 1fr;gap:40px;padding:40px;max-width:1200px;margin:auto;}
@@ -49,11 +49,11 @@ footer{text-align:center;padding:40px;color:var(--muted);font-size:.85rem;}
 <nav>
 <h1>Prem’s Blog</h1>
 <ul>
-<li><a href="D:\My_Website\index.html">Home</a></li>
+<li><a href="../index.html">Main Site</a></li>
 <li><a href="poemblog.html">Poems</a></li>
 <li><a href="freehandblog.html">Free Hand</a></li>
 <li><a href="notesblog.html">Notes</a></li>
-<li><a href="#">About</a></li>
+<li><a href="../index.html#about-me">About</a></li>
 </ul>
 </nav>
 
@@ -62,17 +62,19 @@ footer{text-align:center;padding:40px;color:var(--muted);font-size:.85rem;}
 <main>
 
 <section class="featured">
-<span>FEATURED</span>
+<span>FEATURED • COMING SOON</span>
 <h2>The Night That Learned My Name</h2>
-<p>A reflection on silence, memory, and the physics of loneliness.</p>  
+<p>A reflection on silence, memory, and the physics of loneliness.</p>
 </section>
 
 <section>
 <h2>Recent Posts</h2>
 <div class="grid">
-<a href="poems/poem1.html" class="card"><span>POETRY</span><h3>Eyes of the Eternal</h3><p>Eyes that stunned me.</p></a>
-<a href="freehand/freehand1.html" class="card"><span>Free Hand</span><h3></h3><p></p></a>
-<a href="notes/notes1.html" class="card"><span>NOTES</span><h3></h3><p></p></a>
+<a href="poems/poem1.html" class="card"><span>POETRY</span><h3>Glimpse at It</h3><p>A stare at the wall.</p></a>
+<a href="poems/poem2.html" class="card"><span>POETRY</span><h3>Newness</h3><p>Journey towards newness.</p></a>
+<a href="poems/poem3.html" class="card"><span>POETRY</span><h3>Eyes of the Eternal</h3><p>Eyes that stunned me.</p></a>
+<a href="freehandblog.html" class="card"><span>FREE HAND</span><h3>Drafts &amp; Free Hand</h3><p>Section ready — entries coming soon.</p></a>
+<a href="notesblog.html" class="card"><span>NOTES</span><h3>Research &amp; Study Notes</h3><p>Section ready — notes coming soon.</p></a>
 </div>
 </section>
 
@@ -87,18 +89,18 @@ footer{text-align:center;padding:40px;color:var(--muted);font-size:.85rem;}
 <div class="widget">
 <h4>Categories</h4>
 <ul>
-<li>Poetry</li>
-<li>Free Hand</li>
-<li>Notes</li>
+<li><a href="poemblog.html" style="color:var(--muted);text-decoration:none;">Poetry</a></li>
+<li><a href="freehandblog.html" style="color:var(--muted);text-decoration:none;">Free Hand</a></li>
+<li><a href="notesblog.html" style="color:var(--muted);text-decoration:none;">Notes</a></li>
 </ul>
 </div>
 
 <div class="widget">
 <h4>Recent Posts</h4>
 <ul>
-<li><a href="poems/poem1.html" style="color:var(--muted)">Glimpse at It</a></li>
-<li><a href="freehand/freehand1.html" style="color:var(--muted)"></a></li>
-<li><a href="notes/notes1.html" style="color:var(--muted)"></a></li>
+<li><a href="poems/poem1.html" style="color:var(--muted);text-decoration:none;">Glimpse at It</a></li>
+<li><a href="poems/poem2.html" style="color:var(--muted);text-decoration:none;">Newness</a></li>
+<li><a href="poems/poem3.html" style="color:var(--muted);text-decoration:none;">Eyes of the Eternal</a></li>
 </ul>
 </div>
 </aside>
