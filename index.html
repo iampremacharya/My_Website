@@ -31,14 +31,37 @@
 :root {
   --bg-canvas: #f4f3ef;
   --panel-bg: #ffffff;
+  --nav-bg: rgba(244, 243, 239, 0.9);
+  --pill-bg: #f0eae1;
+  --input-focus-bg: #ffffff;
+  --btn-bg: #121316;
+  --btn-text: #ffffff;
   --text-primary: #121316;
   --text-muted: #62656d;
   --border-light: #e2e1da;
   --border-strong: #121316;
   --accent-blue: #002244;
   --accent-rust: #c84b31;
+  --shadow-offset: 4px 4px 0 var(--border-strong);
   --font-sans: 'Plus Jakarta Sans', sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
+}
+
+[data-theme="dark"] {
+  --bg-canvas: #0c1017;
+  --panel-bg: #131922;
+  --nav-bg: rgba(12, 16, 23, 0.9);
+  --pill-bg: #1b2230;
+  --input-focus-bg: #0f151e;
+  --btn-bg: #e06348;
+  --btn-text: #ffffff;
+  --text-primary: #eef2f6;
+  --text-muted: #9aa4b2;
+  --border-light: #1e2633;
+  --border-strong: #364154;
+  --accent-blue: #60a5fa;
+  --accent-rust: #e06348;
+  --shadow-offset: 4px 4px 0 #05070b;
 }
 
 * {
@@ -58,6 +81,7 @@ body {
   line-height: 1.6;
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.25s ease, color 0.25s ease;
 }
 
 /* Structural Grid Line Backdrop */
@@ -80,14 +104,43 @@ nav {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 1.5rem 8%;
-  background: rgba(244, 243, 239, 0.9);
+  padding: 1.25rem 8%;
+  background: var(--nav-bg);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-bottom: 1px solid var(--border-strong);
   position: sticky;
   top: 0;
   z-index: 100;
+}
+
+.nav-right {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+}
+
+.theme-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.75rem;
+  background: var(--panel-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent-rust);
+  color: var(--accent-rust);
+  transform: translateY(-1px);
 }
 
 .brand-logo {
@@ -120,7 +173,8 @@ nav {
   transition: color 0.2s ease;
 }
 
-.nav-links a:hover {
+.nav-links a:hover,
+.nav-links a.active-section {
   color: var(--accent-rust);
 }
 
@@ -203,8 +257,8 @@ nav {
   color: var(--accent-rust);
   text-transform: uppercase;
   letter-spacing: 1px;
-  padding: 0.3rem 0.75rem;
-  background: #f0eae1;
+  padding: 0.35rem 0.85rem;
+  background: var(--pill-bg);
   border: 1px solid var(--border-strong);
   margin-bottom: 2rem;
 }
@@ -216,15 +270,118 @@ nav {
   line-height: 1.02;
   letter-spacing: -2px;
   color: var(--text-primary);
-  margin-bottom: 2.2rem;
+  margin-bottom: 2rem;
 }
 
 .hero-layout {
   display: grid;
-  grid-template-columns: 1fr;
-  max-width: 760px;
-  gap: 2.5rem;
-  align-items: end;
+  grid-template-columns: 1.25fr 0.75fr;
+  gap: 3rem;
+  align-items: center;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+
+.hero-actions .btn-blueprint {
+  margin-top: 0;
+}
+
+.btn-blueprint-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 1rem 1.8rem;
+  background: var(--panel-bg);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  border: 1px solid var(--border-strong);
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.btn-blueprint-ghost:hover {
+  border-color: var(--accent-rust);
+  color: var(--accent-rust);
+  box-shadow: var(--shadow-offset);
+  transform: translate(-2px, -2px);
+}
+
+.hero-dossier {
+  background: var(--panel-bg);
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--shadow-offset);
+  padding: 1.75rem;
+  font-family: var(--font-mono);
+}
+
+.dossier-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px solid var(--border-light);
+  margin-bottom: 1.25rem;
+}
+
+.dossier-avatar {
+  width: 60px;
+  height: 60px;
+  object-fit: cover;
+  border: 1px solid var(--border-strong);
+  flex-shrink: 0;
+}
+
+.dossier-name {
+  font-family: var(--font-sans);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+.dossier-role {
+  font-size: 0.72rem;
+  color: var(--accent-rust);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-top: 0.2rem;
+}
+
+.dossier-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  font-size: 0.78rem;
+}
+
+.dossier-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  color: var(--text-muted);
+}
+
+.dossier-row strong {
+  color: var(--text-primary);
+  text-align: right;
+}
+
+.status-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #10b981;
+  margin-right: 6px;
 }
 
 .hero-body {
@@ -239,8 +396,8 @@ nav {
   align-items: center;
   gap: 0.75rem;
   padding: 1rem 2.2rem;
-  background: var(--text-primary);
-  color: #ffffff;
+  background: var(--btn-bg);
+  color: var(--btn-text);
   font-family: var(--font-mono);
   font-weight: 600;
   font-size: 0.85rem;
@@ -255,7 +412,8 @@ nav {
 .btn-blueprint:hover {
   background: var(--accent-rust);
   border-color: var(--accent-rust);
-  transform: translateY(-2px);
+  box-shadow: var(--shadow-offset);
+  transform: translate(-2px, -2px);
 }
 
 .btn-blueprint:disabled {
@@ -391,12 +549,13 @@ nav {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  transition: transform 0.25s ease, border-color 0.25s ease;
+  transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
 .project-card:hover {
-  transform: translateY(-4px);
+  transform: translate(-3px, -3px);
   border-color: var(--accent-rust);
+  box-shadow: var(--shadow-offset);
 }
 
 .project-meta {
@@ -586,7 +745,7 @@ nav {
 
 .field-control:focus {
   border-color: var(--accent-rust);
-  background: #ffffff;
+  background: var(--input-focus-bg);
 }
 
 /* Modal */
@@ -676,23 +835,30 @@ footer {
     PREM<span>.ACHARYA</span>
   </div>
 
-  <div class="nav-links">
-    <a href="#">Home</a>
-    <a href="#about-me">About</a>
-    <a href="#skills">Skills</a>
-    <a href="#projects">Projects</a>
-    <a href="#timeline">Timeline</a>
-    <a href="#contact">Contact</a>
-    <a href="Personal Blog/blog.html">Blog</a>
-    <a href="Explore/explore.html">Explore</a>
-    <a href="cyber_login_toggle.html">Login</a>
-  </div>
+  <div class="nav-right">
+    <div class="nav-links">
+      <a href="#">Home</a>
+      <a href="#about-me">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#projects">Projects</a>
+      <a href="#timeline">Timeline</a>
+      <a href="#contact">Contact</a>
+      <a href="Personal Blog/blog.html">Blog</a>
+      <a href="Explore/explore.html">Explore</a>
+      <a href="cyber_login_toggle.html">Login</a>
+    </div>
 
-  <button type="button" class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
-    <div></div>
-    <div></div>
-    <div></div>
-  </button>
+    <button type="button" class="theme-toggle" id="themeToggle" aria-label="Toggle color theme">
+      <span id="themeIcon">☾</span>
+      <span id="themeLabel">Dark</span>
+    </button>
+
+    <button type="button" class="hamburger" id="hamburger" aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="sidebar">
+      <div></div>
+      <div></div>
+      <div></div>
+    </button>
+  </div>
 
 </nav>
 
@@ -740,11 +906,35 @@ footer {
         problems, and interdisciplinary research from Kathmandu, Nepal.
       </p>
 
-      <button class="btn-blueprint" id="openModalBtn">
-        Register Profile
-      </button>
+      <div class="hero-actions">
+        <button class="btn-blueprint" id="openModalBtn">
+          Register Profile
+        </button>
+        <a class="btn-blueprint-ghost" href="cyber_login_toggle.html">
+          Research Hub →
+        </a>
+        <a class="btn-blueprint-ghost" href="#projects">
+          Selected Works ↓
+        </a>
+      </div>
 
     </div>
+
+    <aside class="hero-dossier" aria-label="Profile Summary">
+      <div class="dossier-head">
+        <img src="me.jpg" alt="Prem Acharya" class="dossier-avatar">
+        <div>
+          <div class="dossier-name">Prem Acharya</div>
+          <div class="dossier-role"><span class="status-dot"></span>BCT • IOE Thapathali</div>
+        </div>
+      </div>
+      <div class="dossier-rows">
+        <div class="dossier-row"><span>Role</span><strong>IEEE R&amp;D Coordinator</strong></div>
+        <div class="dossier-row"><span>Focus</span><strong>AI • Systems • Research</strong></div>
+        <div class="dossier-row"><span>Location</span><strong>Kathmandu, Nepal</strong></div>
+        <div class="dossier-row"><span>Coordinates</span><strong>27.69° N, 85.32° E</strong></div>
+      </div>
+    </aside>
 
   </div>
 
@@ -1972,6 +2162,54 @@ window.addEventListener('keydown', (e) => {
   }
 });
 
+/* Theme Toggle (Light / Dark Blueprint) */
+
+const themeToggle = document.getElementById('themeToggle');
+const themeIcon = document.getElementById('themeIcon');
+const themeLabel = document.getElementById('themeLabel');
+
+function applyTheme(theme) {
+  const isDark = theme === 'dark';
+  document.documentElement.setAttribute('data-theme', isDark ? 'dark' : 'light');
+  themeIcon.textContent = isDark ? '☀' : '☾';
+  themeLabel.textContent = isDark ? 'Light' : 'Dark';
+}
+
+const savedTheme = localStorage.getItem('prem_site_theme');
+if (savedTheme === 'dark' || savedTheme === 'light') {
+  applyTheme(savedTheme);
+} else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+  applyTheme('dark');
+} else {
+  applyTheme('light');
+}
+
+themeToggle.addEventListener('click', () => {
+  const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+  localStorage.setItem('prem_site_theme', next);
+  applyTheme(next);
+});
+
+/* Active Nav Highlight on Scroll */
+
+const sectionNavLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'))
+  .filter(a => a.getAttribute('href').length > 1);
+
+const sectionObserver = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (!entry.isIntersecting) return;
+    const id = '#' + entry.target.id;
+    sectionNavLinks.forEach(link => {
+      link.classList.toggle('active-section', link.getAttribute('href') === id);
+    });
+  });
+}, { rootMargin: '-35% 0px -55% 0px' });
+
+sectionNavLinks.forEach(link => {
+  const target = document.querySelector(link.getAttribute('href'));
+  if (target) sectionObserver.observe(target);
+});
+
 </script>
 
 
@@ -2166,9 +2404,13 @@ appendPublishedProjects();
 ========================= -->
 
 <footer>
-
-  © 2026 PREM ACHARYA. ALL RIGHTS RESERVED.
-
+  <div style="margin-bottom: 0.75rem; display: flex; justify-content: center; gap: 1.5rem; flex-wrap: wrap;">
+    <a href="Personal Blog/blog.html" style="color: var(--text-primary); text-decoration: none;">Blog</a>
+    <a href="Explore/explore.html" style="color: var(--text-primary); text-decoration: none;">Explore</a>
+    <a href="cyber_login_toggle.html" style="color: var(--text-primary); text-decoration: none;">Research Hub</a>
+    <a href="https://github.com/iampremacharya" target="_blank" rel="noopener noreferrer" style="color: var(--text-primary); text-decoration: none;">GitHub</a>
+  </div>
+  Kathmandu, Nepal • © 2026 PREM ACHARYA. ALL RIGHTS RESERVED.
 </footer>
 
 

@@ -5,23 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Poems – Prem’s Blog</title>
 <link rel="icon" type="image/jpeg" href="../me.jpg">
-<style>
-body{background:#0e0f13;color:#eaeaf0;font-family:Inter,sans-serif;margin:0;padding:0;}
-nav{padding:20px 40px;border-bottom:1px solid #222;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;}
-nav div{display:flex;flex-wrap:wrap;gap:18px;}
-nav a{color:#9aa0b3;text-decoration:none;}
-nav a:hover{color:#7f8cff;}
-.container{padding:40px;max-width:1200px;margin:auto;}
-h1{margin-bottom:24px;}
-.slider{display:flex;gap:24px;overflow-x:auto;scroll-behavior:smooth;}
-.slider::-webkit-scrollbar{height:6px;}
-.slider::-webkit-scrollbar-thumb{background:#7f8cff;border-radius:10px;}
-.card{min-width:260px;background:#161822;padding:24px;border-radius:14px;text-decoration:none;color:inherit;display:block;}
-.card:hover{transform:translateY(-6px);transition:.3s;}
-.card span{color:#7f8cff;font-size:.75rem;}
-.card h3{margin:10px 0;}
-.card p{color:#9aa0b3;font-size:.9rem;}
-</style>
+<link rel="stylesheet" href="blog.css">
 </head>
 <body>
 
@@ -37,7 +21,7 @@ h1{margin-bottom:24px;}
 </nav>
 
 <div class="container">
-<h1>Poems</h1>
+<h1 class="section-title">Poems</h1>
 <div class="slider">
 <a href="poems/poem1.html" class="card"><span>POETRY</span><h3>Glimpse at It</h3><p>A stare at the wall.</p></a>
 <a href="poems/poem2.html" class="card"><span>POETRY</span><h3>Newness</h3><p>Journey towards newness.</p></a>
@@ -45,7 +29,7 @@ h1{margin-bottom:24px;}
 </div>
 </div>
 
-<footer style="text-align:center;padding:40px;color:#9aa0b3;font-size:.85rem;">written thoughtfully by Prem © 2026</footer>
+<footer>written thoughtfully by Prem © 2026</footer>
 
 </body>
 </html>
