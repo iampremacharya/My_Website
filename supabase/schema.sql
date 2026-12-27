@@ -25,10 +25,13 @@ as $$
   select exists (
     select 1
     from public.profiles
-    where id = auth.uid()
+    where id = (select auth.uid())
       and role = 'admin'
   );
 $$;
+
+revoke execute on function public.is_admin() from public, anon;
+grant execute on function public.is_admin() to authenticated;
 
 -- Automatically create a guest profile when a new user signs up
 create or replace function public.handle_new_user()
@@ -48,6 +51,8 @@ begin
   return new;
 end;
 $$;
+
+revoke execute on function public.handle_new_user() from public, anon, authenticated;
 
 drop trigger if exists on_auth_user_created on auth.users;
 create trigger on_auth_user_created
@@ -127,6 +132,9 @@ create table if not exists public.research_papers (
   created_at timestamptz not null default now()
 );
 
+alter table public.research_papers
+  add column if not exists storage_path text;
+
 alter table public.research_papers enable row level security;
 
 drop policy if exists "research_papers_select_public" on public.research_papers;
@@ -162,6 +170,9 @@ create table if not exists public.peer_messages (
   message text not null check (char_length(trim(message)) between 1 and 3000),
   created_at timestamptz not null default now()
 );
+
+alter table public.peer_messages
+  add column if not exists user_id uuid references auth.users (id) on delete set null default auth.uid();
 
 alter table public.peer_messages enable row level security;
 
